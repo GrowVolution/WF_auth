@@ -1,13 +1,13 @@
-from webfluid.core.ext import security as s, jwt, db, cache
 from webfluid.core.context import FluidContext
+from webfluid.core.ext import security as s, jwt, db, cache
 from webfluid.extensions.security.models import User
 from fastapi import Request
 from fastapi.exceptions import HTTPException
-from datetime import datetime, UTC, timedelta
 from sqlalchemy import select
+from datetime import datetime, UTC, timedelta
 
-from ...schemas.v1 import CreateToken, UpdateToken
 from ...models.token import Token
+from ...schemas.v1 import CreateToken, UpdateToken
 
 NAME_LENGTH = 64
 GRANT_LENGTH = 128

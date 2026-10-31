@@ -1,17 +1,15 @@
+from webfluid.core.constants import DEBUG
+from webfluid.core.context import FluidContext
+from webfluid.core.ext import db, events, security as s
+from webfluid.extensions.security.models import User, Role, Permission
+from webfluid.utils.logging import factory as log_factory
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, or_
-from webfluid.core.ext import db, events, security as s
-from webfluid.core.constants import DEBUG
-from webfluid.core.context import FluidContext
-from webfluid.utils.logging import factory as log_factory
-from webfluid.extensions.security.models import (
-    User, Role, Permission
-)
 from typing import Optional
 
-from ..utils import admit
 from ...schemas.v1 import CreateUser, InitialSetup
+from ..utils import admit
 
 
 async def _create_user(create: CreateUser, e) -> User:

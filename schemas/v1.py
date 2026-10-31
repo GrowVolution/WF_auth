@@ -1,7 +1,5 @@
+from webfluid.extensions.security.utils import validate_username, validate_password
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from webfluid.extensions.security.utils import (
-    validate_username, validate_password
-)
 from typing import Optional
 
 

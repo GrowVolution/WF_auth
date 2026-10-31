@@ -1,11 +1,10 @@
 from webfluid import Additive, Fluid
-from webfluid.core.ext import scheduler, babel
 from webfluid.core.constants import EXT_BABEL
+from webfluid.core.ext import scheduler, babel
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from datetime import datetime, timedelta, UTC
-
 
 additive = Additive(
     __name__,
@@ -27,11 +26,11 @@ async def before_enable(fluid: Fluid):
         priority=5
     )
 
-    from .services import client
-    client.configure(fluid.config.get("AUTH_MOBILE_SECRET"))
+    from .services import ClientService
+    ClientService.configure(fluid.config.get("AUTH_MOBILE_SECRET"))
 
-    from .services.keylog import configure as configure_keylog
-    configure_keylog(fluid.config["BASE_URL"])
+    from .services import KeylogService
+    KeylogService.configure(fluid.config["BASE_URL"])
 
     from .api import health, setup_v1
     additive.api.get("/health")(health)
@@ -53,10 +52,10 @@ async def before_enable(fluid: Fluid):
     from .jobs import get_watcher
     scheduler.add_job(get_watcher(fluid), CronTrigger(hour=0))
 
-    from .services import outbox
-    scheduler.add_job(outbox.import_all, DateTrigger(run_date=datetime.now(UTC) + timedelta(seconds=10)),
+    from .services import OutboxService
+    scheduler.add_job(OutboxService.import_all, DateTrigger(run_date=datetime.now(UTC) + timedelta(seconds=10)),
                       misfire_grace_time=None)
-    scheduler.add_job(outbox.flush, IntervalTrigger(seconds=fluid.config["AUTH_LEDGER_FLUSH_INTERVAL"]))
+    scheduler.add_job(OutboxService.flush, IntervalTrigger(seconds=fluid.config["AUTH_LEDGER_FLUSH_INTERVAL"]))
 
     if EXT_BABEL:
         from .i18n import translations

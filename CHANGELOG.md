@@ -6,6 +6,20 @@ What changed in the Authentication API, newest first.
 
 Requires WebFluid `1.0.0rc1`.
 
+### Code structure
+
+The Python code follows the ecosystem's code style (WebFluid `references/style.md`). Every service is a class exported from
+`services` (`ActionService`, `ApprovalService`, `ClientService`, `CredentialService`,
+`KeylogService`, `MobileService`, `OutboxService`, `ProviderAppService`, `RetirementService`), the
+exceptions live in `exceptions.py`, and the two-factor routes are a package with one module per
+method (`status`, `totp`, `webauthn`, `backup`, `mobile`). Routes, signals, queries and
+configuration are unchanged.
+
+### Agent documentation in `.agents/`
+
+`CONTRACT.md` moves to `.agents/CONTRACT.md`, next to the skill, so everything addressed to agents
+lives in one folder.
+
 ### Provider sign-in instead of "SSO"
 
 Single sign-on is a feature of the account layer built on top of `auth`; `auth` itself only knows

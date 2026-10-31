@@ -1,13 +1,15 @@
-from fastapi import Request, HTTPException
 from webfluid.core.ext import db, events, security as s
 from webfluid.extensions.security.models import User
+from fastapi import Request, HTTPException
 from sqlalchemy.exc import IntegrityError
 from typing import Optional
 
+from ...exceptions import KeylogError
 from ...models.mobile import MobileSecurity
-from ...services import mobile as service, keylog, outbox, actions
-from ..utils import admit
 from ...schemas.v1 import MobileKeys, MobileLogin
+from ...services import OutboxService, MobileService, ActionService, KeylogService
+from ...utils.crypto import valid_keys, verify
+from ..utils import admit
 
 
 def _status(device: Optional[MobileSecurity], state: dict) -> dict:
@@ -28,16 +30,16 @@ def _status(device: Optional[MobileSecurity], state: dict) -> dict:
 
 
 async def _verify_keys(user: User, keys: MobileKeys):
-    if not service.valid_keys(keys.enc_pubkey, keys.sig_pubkey):
+    if not valid_keys(keys.enc_pubkey, keys.sig_pubkey):
         raise HTTPException(status_code=400, detail="INVALID_KEY")
 
-    if not await service.consume_challenge(keys.challenge):
+    if not await MobileService.consume_challenge(keys.challenge):
         raise HTTPException(status_code=401, detail="INVALID_CHALLENGE")
 
-    message = service.register_message(
+    message = MobileService.register_message(
         user.id, keys.enc_pubkey, keys.sig_pubkey, keys.challenge
     )
-    if not service.verify(keys.sig_pubkey, message, keys.signature):
+    if not verify(keys.sig_pubkey, message, keys.signature):
         raise HTTPException(status_code=401, detail="INVALID_SIGNATURE")
 
 
@@ -51,7 +53,7 @@ def _matches(envelope: dict, keys: MobileKeys) -> bool:
 async def _bind(user: User, keys: MobileKeys, allowed: tuple) -> dict:
     envelope = keys.keylog
     if envelope is None:
-        envelope = await keylog.host_statement(user.id, "device.bind",
+        envelope = await KeylogService.host_statement(user.id, "device.bind",
                                                { "sig": keys.sig_pubkey, "enc": keys.enc_pubkey }, keys.reset)
         allow_host = True
     else:
@@ -61,13 +63,13 @@ async def _bind(user: User, keys: MobileKeys, allowed: tuple) -> dict:
             raise HTTPException(status_code=400, detail="AUTHORITY_NOT_ALLOWED")
         allow_host = False
     try:
-        result = await keylog.append(user.id, envelope, allow_host=allow_host)
-    except keylog.KeylogError as exc:
+        result = await KeylogService.append(user.id, envelope, allow_host=allow_host)
+    except KeylogError as exc:
         status = 409 if exc.code in ("KEYLOG_CONFLICT", "MOBILE_ENROLLED") else 400
         raise HTTPException(status_code=status, detail=exc.code)
     except IntegrityError:
         raise HTTPException(status_code=409, detail="KEYLOG_CONFLICT")
-    await outbox.flush()
+    await OutboxService.flush()
     return result
 
 
@@ -82,32 +84,32 @@ def _trigger_replaced(user_id: int):
 
 async def challenge_request(request: Request):
     return {
-        "challenge": await service.issue_challenge(),
-        "expires": service.CHALLENGE_TTL
+        "challenge": await MobileService.issue_challenge(),
+        "expires": MobileService.CHALLENGE_TTL
     }
 
 
 async def status_request(user: User = s.user_service.require_2fa):
-    state = await keylog.anchors(user.id)
-    return _status(await service.device(user.id), state)
+    state = await KeylogService.anchors(user.id)
+    return _status(await MobileService.device(user.id), state)
 
 
 async def keylog_request(user: User = s.user_service.require_2fa):
-    state = await keylog.anchors(user.id)
+    state = await KeylogService.anchors(user.id)
     return {
         "account": state["account"],
-        "origin": keylog.origin(),
+        "origin": KeylogService.origin(),
         "state": state,
-        "consistent": await keylog.consistent(user.id),
-        "statements": await keylog.history(user.id)
+        "consistent": await KeylogService.consistent(user.id),
+        "statements": await KeylogService.history(user.id)
     }
 
 
 async def actions_request(user: User = s.user_service.require_2fa):
     return {
-        "account": keylog.handle(user.id),
-        "devices": await actions.heads(user.id),
-        "recent": await actions.history(user.id, 100)
+        "account": KeylogService.handle(user.id),
+        "devices": await ActionService.heads(user.id),
+        "recent": await ActionService.history(user.id, 100)
     }
 
 
@@ -115,7 +117,7 @@ async def register_request(
         request: Request, keys: MobileKeys,
         user: User = s.user_service.require_2fa
 ):
-    if await service.device(user.id):
+    if await MobileService.device(user.id):
         raise HTTPException(status_code=409, detail="MOBILE_ALREADY_ENROLLED")
 
     await _verify_keys(user, keys)
@@ -132,12 +134,12 @@ async def replace_request(
 
     await _verify_keys(user, keys)
 
-    state = await keylog.anchors(user.id)
+    state = await KeylogService.anchors(user.id)
     if state["device"] == { "sig": keys.sig_pubkey, "enc": keys.enc_pubkey }:
-        restored = not await keylog.consistent(user.id)
+        restored = not await KeylogService.consistent(user.id)
         if restored:
             async with db.async_executor(model=MobileSecurity) as e:
-                await keylog._mirror(e, user.id, state)
+                await KeylogService.mirror(e, user.id, state)
         return { "status": "ok", "replaced": False, "restored": restored }
 
     result = await _bind(user, keys, ("device", "recovery"))
@@ -148,12 +150,12 @@ async def replace_request(
 
 async def login_request(request: Request, login: MobileLogin):
     await admit("device")
-    if not await service.consume_challenge(login.challenge):
+    if not await MobileService.consume_challenge(login.challenge):
         raise HTTPException(status_code=401, detail="INVALID_CHALLENGE")
 
-    device = await service.device(login.user_id)
-    message = service.login_message(login.user_id, login.challenge)
-    if not device or not service.verify(device.sig_pubkey, message, login.signature):
+    device = await MobileService.device(login.user_id)
+    message = MobileService.login_message(login.user_id, login.challenge)
+    if not device or not verify(device.sig_pubkey, message, login.signature):
         raise HTTPException(status_code=401, detail="MOBILE_AUTH_FAILED")
 
     request.session.clear()

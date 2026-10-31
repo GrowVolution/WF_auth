@@ -1,8 +1,8 @@
-from fastapi import Depends, Request, HTTPException
-from sqlalchemy import select
 from webfluid.core.ext import events, security as s
 from webfluid.extensions.security.models import User
 from webfluid.utils.logging import factory as log_factory
+from fastapi import Depends, Request, HTTPException
+from sqlalchemy import select
 from typing import TYPE_CHECKING, Any, Optional
 import re
 
@@ -13,8 +13,8 @@ _REFUSAL = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
 
 
 def _mobile_client(request: Request):
-    from ..services import client
-    code = client.refusal(request)
+    from ..services import ClientService
+    code = ClientService.refusal(request)
     if code: raise HTTPException(status_code=401, detail=code)
 
 

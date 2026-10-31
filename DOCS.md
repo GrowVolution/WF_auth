@@ -6,7 +6,7 @@ permissions. It is **headless** — a JSON API, background jobs and event-bus co
 its own — so that any interface can sit on top of it and every interface gets the same rules. This
 guide explains how an account becomes trustworthy step by step, what each factor does, which parts
 other Additives can plug into, and what an operator configures. Every route, payload and error code
-is in [CONTRACT.md](CONTRACT.md).
+is in [CONTRACT.md](.agents/CONTRACT.md).
 
 ---
 
@@ -196,6 +196,6 @@ for production before the first person enrols one.
 
 ## Further reading
 
-- [CONTRACT.md](CONTRACT.md) — every route, gate, signal, query, payload and error code
+- [CONTRACT.md](.agents/CONTRACT.md) — every route, gate, signal, query, payload and error code
 - [CHANGELOG.md](CHANGELOG.md) — what changed, release by release
 - [.agents/SKILL.md](.agents/SKILL.md) — what a coding agent needs to use it correctly

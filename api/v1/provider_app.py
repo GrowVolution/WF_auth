@@ -1,12 +1,13 @@
-from fastapi import Request, HTTPException
 from webfluid.core.ext import db, security as s
 from webfluid.extensions.security.models import User
+from fastapi import Request, HTTPException
 from sqlalchemy import select
 from urllib.parse import urlencode
 
-from ..utils import admit
+from ...exceptions import ProviderAppError
 from ...schemas.v1 import ProviderAppStart, ProviderAppExchange
-from ...services import approval as approvals, mobile as devices, provider_app
+from ...services import ProviderAppService, MobileService, ApprovalService
+from ..utils import admit
 
 
 async def start_request(
@@ -14,8 +15,8 @@ async def start_request(
         _ = s.oauth_service.client
 ):
     await admit("app-provider", provider)
-    try: ticket, lifetime = await provider_app.open_ticket(provider, body.redirect, body.challenge)
-    except provider_app.ProviderAppError as exc:
+    try: ticket, lifetime = await ProviderAppService.open_ticket(provider, body.redirect, body.challenge)
+    except ProviderAppError as exc:
         raise HTTPException(status_code=400, detail=exc.code)
 
     from ... import additive
@@ -29,8 +30,8 @@ async def start_request(
 
 async def exchange_request(request: Request, provider: str, body: ProviderAppExchange):
     await admit("app-provider", provider)
-    try: state = await provider_app.redeem(provider, body.code, body.verifier)
-    except provider_app.ProviderAppError as exc:
+    try: state = await ProviderAppService.redeem(provider, body.code, body.verifier)
+    except ProviderAppError as exc:
         raise HTTPException(status_code=400, detail=exc.code)
 
     async with db.async_executor(model=User) as e:
@@ -39,8 +40,8 @@ async def exchange_request(request: Request, provider: str, body: ProviderAppExc
     if not user:
         raise HTTPException(status_code=400, detail="INVALID_CODE")
 
-    phone = await devices.device(user.id) if state.get("existing") else None
-    if phone: return await approvals.begin(request, user, phone)
+    phone = await MobileService.device(user.id) if state.get("existing") else None
+    if phone: return await ApprovalService.begin(request, user, phone)
 
     request.session.clear()
     request.session["user_id"] = user.id

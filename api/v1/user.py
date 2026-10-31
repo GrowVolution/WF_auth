@@ -1,13 +1,14 @@
-from fastapi import Request
-from fastapi.exceptions import HTTPException
 from webfluid.core.ext import db, events, security as s
 from webfluid.extensions.security.models import User, Role
+from fastapi import Request
+from fastapi.exceptions import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from ..utils import attached_user, admit_credential
-from ...services import mobile as devices
+from ...exceptions import ActionError
 from ...schemas.v1 import UpdateUser
+from ...services import MobileService
+from ..utils import attached_user, admit_credential
 
 
 async def available_request(request: Request, user: User = s.user_service.current_user):
@@ -44,7 +45,7 @@ async def get_request(user: User = s.user_service.require_2fa):
             "roles": roles,
             "is_admin": is_admin,
             "has_2fa": s.user_service.has_2fa(user),
-            "has_mobile": await devices.device(user.id) is not None
+            "has_mobile": await MobileService.device(user.id) is not None
         }
 
 
@@ -84,7 +85,7 @@ async def update_request(
 
 async def purge(user_id: int) -> bool:
     from ... import additive
-    from ...services.retirement import retire
+    from ...services import RetirementService
     try:
         results = await events.request(additive.unique_name("user:delete"), {
             "user_id": user_id
@@ -93,24 +94,24 @@ async def purge(user_id: int) -> bool:
         results = []
 
     if not all(result is not None for result in results): return False
-    await retire(user_id)
+    await RetirementService.retire(user_id)
     return True
 
 
 async def delete_request(request: Request, user: User = s.user_service.require_2fa):
-    from ...services import actions, outbox
+    from ...services import OutboxService, ActionService
     try:
-        envelope = actions.from_header(request.headers.get(actions.HEADER))
-    except actions.ActionError as exc:
+        envelope = ActionService.from_header(request.headers.get(ActionService.HEADER))
+    except ActionError as exc:
         raise HTTPException(status_code=400, detail=exc.code)
     if request.session.get("mobile") or envelope is not None:
         if envelope is None:
             raise HTTPException(status_code=401, detail="ACTION_SIGNATURE_REQUIRED")
         try:
-            await actions.accept(user.id, envelope, "auth:account.delete", "auth:account", {})
-        except actions.ActionError as exc:
+            await ActionService.accept(user.id, envelope, "auth:account.delete", "auth:account", {})
+        except ActionError as exc:
             raise HTTPException(status_code=401, detail=exc.code)
-        await outbox.flush()
+        await OutboxService.flush()
 
     if not await purge(user.id):
         raise HTTPException(status_code=500, detail="DELETION_INCOMPLETE")

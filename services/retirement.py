@@ -3,7 +3,8 @@ from sqlalchemy import select
 from datetime import datetime, UTC
 
 from ..models.token import Token
-from . import keylog, outbox
+from .keylog import KeylogService
+from .outbox import OutboxService
 
 
 async def _revoke_tokens(user_id: int):
@@ -20,6 +21,8 @@ async def _revoke_tokens(user_id: int):
         if seconds > 0: await cache.aset(f"jwt:revoked:{token_id}", "1", seconds)
 
 
-async def retire(user_id: int):
-    await _revoke_tokens(user_id)
-    if await keylog.close(user_id): await outbox.flush()
+class RetirementService:
+    @staticmethod
+    async def retire(user_id: int):
+        await _revoke_tokens(user_id)
+        if await KeylogService.close(user_id): await OutboxService.flush()

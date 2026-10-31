@@ -47,7 +47,7 @@ built with.
 | `AUTH_PROVIDER_APP_REDIRECTS`  | `[]`                      | Redirects native apps may use for provider sign-in (empty = off) |
 | `AUTH_JWT_MAX_DAYS`            | `365`                     | Longest lifetime a personal token may have          |
 
-All keys, routes, events and error codes are in [CONTRACT.md](CONTRACT.md).
+All keys, routes, events and error codes are in [CONTRACT.md](.agents/CONTRACT.md).
 
 ## Works with
 
@@ -55,7 +55,7 @@ All keys, routes, events and error codes are in [CONTRACT.md](CONTRACT.md).
 
 ## For developers and agents
 
-- [CONTRACT.md](CONTRACT.md) — the complete integration surface
+- [CONTRACT.md](.agents/CONTRACT.md) — the complete integration surface
 - [.agents/SKILL.md](.agents/SKILL.md) — what a coding agent needs to use it correctly
 - [CHANGELOG.md](CHANGELOG.md) — what changed, version by version
 

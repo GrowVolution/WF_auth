@@ -1,8 +1,8 @@
+from webfluid.core.ext import db, events, security as s
+from webfluid.extensions.security.models import User
 from fastapi import Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import HTMLResponse
-from webfluid.core.ext import db, events, security as s
-from webfluid.extensions.security.models import User
 from sqlalchemy import select
 from typing import Callable
 

@@ -1,15 +1,13 @@
+from webfluid.core.context import FluidContext
+from webfluid.core.ext import db, security as s
+from webfluid.extensions.security.models import User, Role, Permission
+from webfluid.extensions.security.models.user import user_roles
 from fastapi import HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
-from webfluid.core.ext import db, security as s
-from webfluid.core.context import FluidContext
-from webfluid.extensions.security.models import User, Role, Permission
-from webfluid.extensions.security.models.user import user_roles
 
+from ...schemas.v1 import AdminCreateRole, AdminUpdateRole, AdminRolePermission, AdminRoleMember
 from ..utils import resolver, role_update
-from ...schemas.v1 import (
-    AdminCreateRole, AdminUpdateRole, AdminRolePermission, AdminRoleMember
-)
 
 
 def _serialize(role: Role, user_count: int = 0) -> dict:

@@ -93,8 +93,8 @@ async def purge(data: dict) -> dict:
 
 ## Contract map
 
-<!-- index ../CONTRACT.md -->
-Sections of `../CONTRACT.md`, as that file stands now:
+<!-- index CONTRACT.md -->
+Sections of `CONTRACT.md`, as that file stands now:
 
 - `100-114` **At a glance**
 - `115-706` **API**

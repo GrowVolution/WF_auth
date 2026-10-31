@@ -1,16 +1,16 @@
+from webfluid.core.context import FluidContext
+from webfluid.core.ext import db, security as s, babel
+from webfluid.extensions.security.models import User, Role, Permission
 from fastapi import Request, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from webfluid.core.ext import db, security as s, babel
-from webfluid.core.context import FluidContext
-from webfluid.extensions.security.models import User, Role, Permission
 from typing import Optional
 
+from ...schemas.v1 import CreateUser, AdminUpdateUser
+from ..utils import resolver, role_update
 from .create import _create_user, _trigger
 from .user import purge
 from .verification import confirmation_link, send_confirmation
-from ..utils import resolver, role_update
-from ...schemas.v1 import CreateUser, AdminUpdateUser
 
 
 def _with_relations(stmt):
@@ -41,6 +41,17 @@ async def _get_user(user_id: int, e) -> User:
     if not user:
         raise HTTPException(status_code=404, detail="UNKNOWN_USER")
     return user
+
+
+async def _resolve_roles(names: list[str], e) -> list[Role]:
+    roles = []
+    for name in names:
+        result = await e.exec(select(Role).where(Role.name == name))
+        role = result.first()
+        if not role:
+            raise HTTPException(status_code=404, detail="UNKNOWN_ROLE")
+        roles.append(role)
+    return roles
 
 
 async def create_request(
@@ -162,17 +173,6 @@ async def update_request(
 
     if roles_changed: role_update([user_id])
     return {"status": "ok"}
-
-
-async def _resolve_roles(names: list[str], e) -> list[Role]:
-    roles = []
-    for name in names:
-        result = await e.exec(select(Role).where(Role.name == name))
-        role = result.first()
-        if not role:
-            raise HTTPException(status_code=404, detail="UNKNOWN_ROLE")
-        roles.append(role)
-    return roles
 
 
 async def delete_request(user_id: int, admin: User = resolver("users:write")):

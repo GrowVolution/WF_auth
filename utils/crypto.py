@@ -7,13 +7,18 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 import base64, os, re
 
-WRAP_PREFIX = "x1."
-WRAP_INFO = b"webfluid-mobile-x1"
 KEY_LENGTH = 32
 NONCE_LENGTH = 12
 SIGNATURE_LENGTH = 64
 
 _BASE64URL = re.compile(r"^[A-Za-z0-9_-]*$")
+
+WRAP_PREFIX = "x1."
+WRAP_INFO = b"webfluid-mobile-x1"
+
+
+def _raw(key: X25519PublicKey) -> bytes:
+    return key.public_bytes(Encoding.Raw, PublicFormat.Raw)
 
 
 def b64encode(data: bytes) -> str:
@@ -24,10 +29,6 @@ def b64decode(text: str) -> bytes:
     if not isinstance(text, str) or not _BASE64URL.match(text) or len(text) % 4 == 1:
         raise ValueError("INVALID_ENCODING")
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
-
-
-def _raw(key: X25519PublicKey) -> bytes:
-    return key.public_bytes(Encoding.Raw, PublicFormat.Raw)
 
 
 def enc_key(text: str) -> X25519PublicKey:

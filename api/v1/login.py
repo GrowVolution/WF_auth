@@ -1,18 +1,29 @@
+from webfluid.core.ext import db, events, security as s
+from webfluid.extensions.security.models import User, Identity
 from fastapi import Request, HTTPException
 from fastapi.responses import RedirectResponse
-from webfluid.core.ext import db, events, security as s
 from sqlalchemy import select, or_
 from sqlalchemy.orm import selectinload
-from webfluid.extensions.security.models import (
-    User, Identity
-)
 from typing import Optional
 
-from .create import _trigger
-from ..utils import admit
-from ...utils.claims import normalized_claims
+from ...exceptions import ProviderAppError
 from ...schemas.v1 import LoginUser
-from ...services import approval as approvals, mobile as devices, provider_app, credentials
+from ...services import CredentialService, ProviderAppService, MobileService, ApprovalService
+from ...utils.claims import normalized_claims
+from ..utils import admit
+from .create import _trigger
+
+
+def _trigger_first_callback(user_id: int, provider: str, sub: str, userinfo):
+    from ... import additive
+    try:
+        events.trigger(additive.unique_name("oauth:first-callback"), {
+            "user_id": user_id,
+            "provider": provider,
+            "sub": sub,
+            "claims": normalized_claims(userinfo)
+        })
+    except ValueError: pass
 
 
 async def available_request(_ = s.user_service.require_user):
@@ -34,11 +45,11 @@ async def default_request(request: Request, login: LoginUser,
         if user and not user.psw_hash:
             raise HTTPException(status_code=400, detail="PROVIDER_ONLY")
 
-        if not await credentials.verify(user.psw_hash if user else None, login.password):
+        if not await CredentialService.verify(user.psw_hash if user else None, login.password):
             raise HTTPException(status_code=401, detail="INVALID_CREDENTIALS")
 
-        phone = await devices.device(user.id)
-        if phone: return await approvals.begin(request, user, phone)
+        phone = await MobileService.device(user.id)
+        if phone: return await ApprovalService.begin(request, user, phone)
 
         request.session.clear()
         request.session["user_id"] = user.id
@@ -53,7 +64,7 @@ async def oauth_request(
 ):
     from ... import additive
     if app is not None:
-        if not await provider_app.ticket(provider, app):
+        if not await ProviderAppService.ticket(provider, app):
             raise HTTPException(status_code=400, detail="PROVIDER_APP_EXPIRED")
         request.session["provider_app"] = app
     else:
@@ -66,18 +77,6 @@ async def oauth_request(
     return await client.authorize_redirect(request, redirect_uri)
 
 
-def _trigger_first_callback(user_id: int, provider: str, sub: str, userinfo):
-    from ... import additive
-    try:
-        events.trigger(additive.unique_name("oauth:first-callback"), {
-            "user_id": user_id,
-            "provider": provider,
-            "sub": sub,
-            "claims": normalized_claims(userinfo)
-        })
-    except ValueError: pass
-
-
 async def callback_request(
         request: Request, provider: str,
         userinfo = s.oauth_service.userinfo
@@ -85,7 +84,7 @@ async def callback_request(
     sub = str(userinfo["sub"])
 
     app = request.session.pop("provider_app", None)
-    if app is not None and not await provider_app.ticket(provider, app):
+    if app is not None and not await ProviderAppService.ticket(provider, app):
         request.session.clear()
         raise HTTPException(status_code=400, detail="PROVIDER_APP_EXPIRED")
     if app is None:
@@ -143,15 +142,15 @@ async def callback_request(
 
         if app is not None:
             request.session.clear()
-            try: target = await provider_app.issue(provider, app, user.id, identity is not None)
-            except provider_app.ProviderAppError as exc:
+            try: target = await ProviderAppService.issue(provider, app, user.id, identity is not None)
+            except ProviderAppError as exc:
                 raise HTTPException(status_code=400, detail=exc.code)
             return RedirectResponse(target, status_code=303)
 
         device = request.session.pop("device", "mobile")
-        phone = await devices.device(user.id) if identity else None
+        phone = await MobileService.device(user.id) if identity else None
         if phone:
-            await approvals.begin(request, user, phone)
+            await ApprovalService.begin(request, user, phone)
             return s.oauth_service.authorize_response(request, provider, device)
 
         request.session.clear()

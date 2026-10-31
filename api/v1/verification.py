@@ -1,13 +1,34 @@
-from fastapi import Request
-from fastapi.exceptions import HTTPException
 from webfluid.core.constants import EXT_BABEL
 from webfluid.core.ext import db, events, security as s
 from webfluid.extensions.security.models import User
 from webfluid.utils.logging import factory as log_factory
+from fastapi import Request
+from fastapi.exceptions import HTTPException
 from sqlalchemy import select, or_
 
-from ..utils import attached_user, escalate
 from ...schemas.v1 import SetEmail
+from ..utils import attached_user, escalate
+
+
+def _pending(user: User) -> tuple[str, str]:
+    if not user.email:
+        raise HTTPException(status_code=400, detail="NO_EMAIL")
+
+    if not user.email_verified:
+        return "REGISTRATION", user.email
+
+    if not user.pending_email:
+        raise HTTPException(status_code=400, detail="ALREADY_CONFIRMED")
+
+    return "CHANGE", user.pending_email
+
+
+async def _taken(e, email: str, user_id: int) -> bool:
+    result = await e.exec(select(User).where(
+        or_(User.email == email, User.pending_email == email),
+        User.id != user_id
+    ).limit(1))
+    return result.first() is not None
 
 
 def locale():
@@ -37,27 +58,6 @@ def send_confirmation(msg_type: str, username: str, email: str,
     except ValueError:
         log_factory.warning(f"[{additive.name}] No confirmation handler.")
         return False
-
-
-def _pending(user: User) -> tuple[str, str]:
-    if not user.email:
-        raise HTTPException(status_code=400, detail="NO_EMAIL")
-
-    if not user.email_verified:
-        return "REGISTRATION", user.email
-
-    if not user.pending_email:
-        raise HTTPException(status_code=400, detail="ALREADY_CONFIRMED")
-
-    return "CHANGE", user.pending_email
-
-
-async def _taken(e, email: str, user_id: int) -> bool:
-    result = await e.exec(select(User).where(
-        or_(User.email == email, User.pending_email == email),
-        User.id != user_id
-    ).limit(1))
-    return result.first() is not None
 
 
 async def email_request(user: User = s.user_service.require_user):

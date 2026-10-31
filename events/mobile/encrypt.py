@@ -1,6 +1,7 @@
 from typing import Optional
 
-from ...services import mobile as service
+from ...services import MobileService
+from ...utils.crypto import b64decode, wrap
 
 
 async def handle_query(data: dict) -> Optional[str]:
@@ -10,9 +11,9 @@ async def handle_query(data: dict) -> Optional[str]:
             or not isinstance(payload, str):
         raise TypeError("Expected { user_id: int, data: str }.")
 
-    try: raw = service.b64decode(payload)
+    try: raw = b64decode(payload)
     except ValueError: raise TypeError("data must be base64url encoded.")
 
-    device = await service.device(user_id)
+    device = await MobileService.device(user_id)
     if not device: return None
-    return service.wrap(device.enc_pubkey, raw)
+    return wrap(device.enc_pubkey, raw)

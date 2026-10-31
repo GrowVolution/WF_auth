@@ -1,5 +1,5 @@
-from fastapi import Request, HTTPException
 from webfluid.core.ext import security as s
+from fastapi import Request, HTTPException
 from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:

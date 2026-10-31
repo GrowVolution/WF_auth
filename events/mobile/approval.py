@@ -1,6 +1,6 @@
 from typing import Optional
 
-from ...services import approval as approvals, mobile as devices
+from ...services import MobileService, ApprovalService
 
 
 def _int(value) -> bool:
@@ -12,7 +12,7 @@ async def state_query(data: dict) -> Optional[dict]:
     if not isinstance(approval, str):
         raise TypeError("Expected { approval: str }.")
 
-    state = await approvals.load(approval)
+    state = await ApprovalService.load(approval)
     if not state: return None
 
     return {
@@ -20,7 +20,7 @@ async def state_query(data: dict) -> Optional[dict]:
         "device": state["device"],
         "state": state["state"],
         "delegated": bool(state.get("delegated")),
-        "expires": approvals.remaining(state)
+        "expires": ApprovalService.remaining(state)
     }
 
 
@@ -31,7 +31,7 @@ async def resolve_query(data: dict) -> bool:
     if not isinstance(approval, str) or not _int(user_id) or not isinstance(approved, bool):
         raise TypeError("Expected { approval: str, user_id: int, approved: bool }.")
 
-    return await approvals.resolve(approval, user_id, approved)
+    return await ApprovalService.resolve(approval, user_id, approved)
 
 
 async def fingerprint_query(data: dict) -> Optional[str]:
@@ -39,5 +39,5 @@ async def fingerprint_query(data: dict) -> Optional[str]:
     if not _int(user_id):
         raise TypeError("Expected { user_id: int }.")
 
-    device = await devices.device(user_id)
-    return approvals.fingerprint(device.sig_pubkey) if device else None
+    device = await MobileService.device(user_id)
+    return ApprovalService.fingerprint(device.sig_pubkey) if device else None

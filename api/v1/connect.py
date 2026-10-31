@@ -1,8 +1,6 @@
-from fastapi import Request, HTTPException
 from webfluid.core.ext import db, security as s
-from webfluid.extensions.security.models import (
-    User, Identity
-)
+from webfluid.extensions.security.models import User, Identity
+from fastapi import Request, HTTPException
 from sqlalchemy import select
 
 

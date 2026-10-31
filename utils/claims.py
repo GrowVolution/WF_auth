@@ -1,6 +1,5 @@
 from typing import Any, Mapping, Optional
 
-
 _CLAIM_SOURCES: dict[str, tuple[str, ...]] = {
     "full_name": (
         "name", "full_name", "fullName", "fullname",
