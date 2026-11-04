@@ -59,6 +59,18 @@ All keys, routes, events and error codes are in [CONTRACT.md](.agents/CONTRACT.m
 - [.agents/SKILL.md](.agents/SKILL.md) — what a coding agent needs to use it correctly
 - [CHANGELOG.md](CHANGELOG.md) — what changed, version by version
 
+## Tests
+
+```bash
+cd additives/auth/tests
+python -m pytest -q
+```
+
+The suite builds a throwaway project with this Additive and the Additives it requires — taken from
+`additives/`, where an installed project keeps them — and drives it through its routes and event
+contracts; it imports no other Additive. It needs `pytest` and `pytest-asyncio`. Tests of the
+optional peering integration are skipped while the `peering` Additive is not installed next to it.
+
 ## License
 
 The Authentication API is maintained by **GrowVolution e.V.** and released under the

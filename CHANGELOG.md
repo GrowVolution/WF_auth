@@ -2,7 +2,7 @@
 
 What changed in the Authentication API, newest first.
 
-## 1.1a1 — unreleased
+## 1.1a1
 
 Requires WebFluid `1.0.0rc1`.
 
@@ -143,6 +143,12 @@ gives the same id therefore starts without the device, keys or links of its pred
 
 ### Hardening
 
+- A password reset no longer tells who has an account. `POST /api/v1/users/reset/request` answers
+  `{ "status": "ok" }` for every address and sends the link only to an existing account;
+  `400 UNKNOWN_EMAIL` is gone. Without an Additive that delivers the mail, every address alike
+  answers `400 NO_HANDLER`.
+- Reset and confirmation links in mails start with `BASE_URL`, never with the `Host` header of the
+  request, so a forged host cannot divert a mailed token.
 - Rate limits on every route that takes a secret: registration, login, setup, password reset,
   `PATCH /users/me`, TOTP, WebAuthn and backup-code verification, and the mobile routes.
 - Ten failed TOTP or backup-code verifications of an account within 15 minutes answer
@@ -158,6 +164,7 @@ gives the same id therefore starts without the device, keys or links of its pred
 
 ### Fixes
 
+- The German text of `PROVIDER_ONLY` says *Anmeldung* like the rest of the sign-in texts.
 - Token revocation warming runs after registration setup and propagates database failures.
   Missing tables or unavailable storage must not silently leave revoked tokens usable. Apply
   migrations before enabling authentication. Tests import the token models before creating their

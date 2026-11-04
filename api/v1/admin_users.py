@@ -8,7 +8,7 @@ from typing import Optional
 
 from ...schemas.v1 import CreateUser, AdminUpdateUser
 from ..utils import resolver, role_update
-from .create import _create_user, _trigger
+from .create import create_user, trigger_created
 from .user import purge
 from .verification import confirmation_link, send_confirmation
 
@@ -59,7 +59,7 @@ async def create_request(
         _ = resolver("users:write")
 ):
     async with db.ensured_async_executor(model=User) as e:
-        user = await _create_user(create, e)
+        user = await create_user(create, e)
 
         for r in create.roles:
             roles = await e.exec(select(Role).options(
@@ -84,7 +84,7 @@ async def create_request(
 
             user.roles.append(role)
 
-        _trigger(request, user)
+        trigger_created(request, user)
 
     return { "status": "ok" }
 
@@ -147,7 +147,7 @@ async def update_request(
 
             if send_confirmation(
                     "CHANGE", user.username, update.email,
-                    confirmation_link(request, token), babel.default_locale
+                    confirmation_link(token), babel.default_locale
             ):
                 user.pending_email = update.email
 

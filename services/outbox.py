@@ -85,5 +85,6 @@ class OutboxService:
         imported = 0
         for uid in uids:
             if await KeylogService.import_legacy(uid): imported += 1
-        if imported: log_factory.log(f"[auth] Imported {imported} existing device binding(s) into the key log as legacy.")
+        if imported:
+            log_factory.log(f"[auth] Imported {imported} existing device binding(s) into the key log as legacy.")
         return imported

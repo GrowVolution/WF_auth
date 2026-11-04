@@ -1,4 +1,5 @@
 from webfluid.core.constants import EXT_BABEL
+from webfluid.core.context import FluidContext
 from webfluid.core.ext import db, events, security as s
 from webfluid.extensions.security.models import User
 from webfluid.utils.logging import factory as log_factory
@@ -37,9 +38,9 @@ def locale():
     return str(get_locale())
 
 
-def confirmation_link(request: Request, token: str) -> str:
+def confirmation_link(token: str) -> str:
     from ... import additive
-    base_url = str(request.base_url).rstrip("/")
+    base_url = FluidContext.current().fluid.config["BASE_URL"].rstrip("/")
     return f"{base_url}{additive.prefix}/api/v1/users/confirm?token={token}"
 
 
@@ -102,7 +103,7 @@ async def set_email_request(
 
         if not send_confirmation(
                 msg_type, user.username, update.email,
-                confirmation_link(request, token)
+                confirmation_link(token)
         ):
             user.email = update.email
             user.pending_email = None
@@ -131,7 +132,7 @@ async def resend_request(
     token = s.token_service.generate_token(payload, "confirm")
     if not send_confirmation(
             msg_type, user.username, email,
-            confirmation_link(request, token)
+            confirmation_link(token)
     ):
         raise HTTPException(status_code=400, detail="NO_HANDLER")
 

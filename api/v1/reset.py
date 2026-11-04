@@ -1,3 +1,4 @@
+from webfluid.core.context import FluidContext
 from webfluid.core.ext import db, events, security as s
 from webfluid.extensions.security.models import User
 from fastapi import Request
@@ -75,28 +76,24 @@ async def ui_request(request: Request):
 
 
 async def reset_request(request: Request, reset: ResetRequest):
+    from ... import additive
+    event = additive.unique_name("send:reset")
+    if not events.has_event(event):
+        raise HTTPException(status_code=400, detail="NO_HANDLER")
+
     async with db.async_executor(model=User) as e:
         users = await e.exec(select(User).where(
                 User.email == reset.email
         ).limit(1))
         user = users.first()
-        if not user:
-            raise HTTPException(status_code=400, detail="UNKNOWN_EMAIL")
-
-        from ... import additive
-        base_url = str(request.base_url).rstrip("/")
-
-        token_data = { "user_id": user.id }
-        token = s.token_service.generate_token(token_data, "reset")
-
-        try:
-            events.trigger(additive.unique_name("send:reset"), {
+        if user:
+            base_url = FluidContext.current().fluid.config["BASE_URL"].rstrip("/")
+            token = s.token_service.generate_token({ "user_id": user.id }, "reset")
+            events.trigger(event, {
                 "username": user.username,
                 "email": user.email,
                 "link": f"{base_url}{additive.prefix}/api/v1/users/reset?token={token}"
             })
-        except ValueError:
-            raise HTTPException(status_code=400, detail="NO_HANDLER")
 
     return { "status": "ok" }
 

@@ -295,4 +295,5 @@ class KeylogService:
             result = await e.exec(select(MobileSecurity).where(MobileSecurity.uid == uid))
             device = result.first()
         if state["device"] is None: return device is None
-        return device is not None and device.sig_pubkey == state["device"]["sig"] and device.enc_pubkey == state["device"]["enc"]
+        return device is not None and device.sig_pubkey == state["device"]["sig"] \
+            and device.enc_pubkey == state["device"]["enc"]

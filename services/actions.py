@@ -126,7 +126,8 @@ class ActionService:
     @classmethod
     async def history(cls, uid: int, limit: int = 500) -> list[dict]:
         async with db.ensured_async_executor(model=ActionLog) as e:
-            found = await e.exec(select(ActionLog).where(ActionLog.uid == uid).order_by(ActionLog.id.desc()).limit(limit))
+            found = await e.exec(select(ActionLog).where(ActionLog.uid == uid)
+                                 .order_by(ActionLog.id.desc()).limit(limit))
             return [dict(cls.envelope(row), hash=row.hash, ledger_seq=row.ledger_seq, created_at=row.created_at)
                     for row in found.all()]
 

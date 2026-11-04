@@ -1,8 +1,9 @@
 [folders]
 .vscode/
 .idea/
-tests/
 __pycache__/
+.claude/
+.pytest_cache/
 
 [files]
 _my_config.py

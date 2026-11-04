@@ -12,7 +12,16 @@ from ...schemas.v1 import CreateUser, InitialSetup
 from ..utils import admit
 
 
-async def _create_user(create: CreateUser, e) -> User:
+async def _make_response_and_trigger(
+        request: Request, user: User
+) -> JSONResponse:
+    trigger_created(request, user)
+    request.session.clear()
+    request.session["user_id"] = user.id
+    return s.token_service.csrf_response(request)
+
+
+async def create_user(create: CreateUser, e) -> User:
     users = await e.exec(
         select(User).where(
             or_(
@@ -34,7 +43,7 @@ async def _create_user(create: CreateUser, e) -> User:
     ), True)
 
 
-def _trigger(request: Request, user: User):
+def trigger_created(request: Request, user: User):
     from ... import additive
     from .verification import confirmation_link, locale
     token = s.token_service.generate_token({ "user_id": user.id }, "confirm")
@@ -43,21 +52,12 @@ def _trigger(request: Request, user: User):
             "type": "REGISTRATION",
             "username": user.username,
             "email": user.email,
-            "link": confirmation_link(request, token),
+            "link": confirmation_link(token),
             "locale": locale()
         })
     except ValueError:
         log_factory.warning(f"[{additive.name}] No confirmation handler.")
         user.email_verified = True
-
-
-async def _make_response_and_trigger(
-        request: Request, user: User
-) -> JSONResponse:
-    _trigger(request, user)
-    request.session.clear()
-    request.session["user_id"] = user.id
-    return s.token_service.csrf_response(request)
 
 
 async def setup_available(user: Optional[User] = s.user_service.current_user):
@@ -144,7 +144,7 @@ async def default_request(request: Request, create: CreateUser):
     await admit("register")
 
     async with db.async_executor(model=User) as e:
-        user = await _create_user(create, e)
+        user = await create_user(create, e)
         response = await _make_response_and_trigger(request, user)
 
     return response

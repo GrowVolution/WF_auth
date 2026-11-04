@@ -26,7 +26,8 @@ async def _approval(request: Request) -> tuple[str, dict]:
 
 async def _pending(approval: str, user_id: int) -> dict:
     state = await ApprovalService.load(approval)
-    if not state or state.get("state") != "pending" or state.get("user_id") != user_id             or state.get("delegated"):
+    if not state or state.get("state") != "pending" or state.get("user_id") != user_id \
+            or state.get("delegated"):
         raise HTTPException(status_code=409, detail="MOBILE_APPROVAL_UNAVAILABLE")
     return state
 

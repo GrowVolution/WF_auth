@@ -11,7 +11,7 @@ from ...schemas.v1 import LoginUser
 from ...services import CredentialService, ProviderAppService, MobileService, ApprovalService
 from ...utils.claims import normalized_claims
 from ..utils import admit
-from .create import _trigger
+from .create import trigger_created
 
 
 def _trigger_first_callback(user_id: int, provider: str, sub: str, userinfo):
@@ -134,7 +134,7 @@ async def callback_request(
                 provider=provider
             ))
 
-            _trigger(request, user)
+            trigger_created(request, user)
             _trigger_first_callback(user.id, provider, sub, userinfo)
 
         else:

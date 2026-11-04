@@ -4,82 +4,83 @@
 Read this file in parts. Each range is `first-last` as the file stands now — open one with the Read
 tool's `offset`/`limit`, or `sed -n 'first,lastp'`.
 
-- `100-114` **At a glance**
-- `115-706` **API**
-  - `122-127` Health
-    - `124-127` GET /api/health
-  - `128-141` Bootstrap
-    - `133-136` GET /api/v1/dev/setup
-    - `137-141` POST /api/v1/dev/setup
-  - `142-352` Accounts & Sessions
-    - `144-149` POST /api/v1/users/create
-    - `150-153` POST /api/v1/users/login/available
-    - `154-169` POST /api/v1/users/login
-    - `170-173` GET /api/v1/users/logout
-    - `174-194` Login gate
-    - `195-215` Credential gate
-    - `216-247` Mobile clients
-    - `248-256` Session flags
-    - `257-266` GET /api/v1/users/me/available
-    - `267-300` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
-    - `301-335` Verification
-    - `336-344` Email confirmation
-    - `345-352` Password reset
-  - `353-391` OAuth providers
-    - `365-391` Sign-in from a native app
-  - `392-413` Personal JWT Tokens
-  - `414-541` Two-Factor Authentication
-    - `425-428` GET /api/v1/users/2fa
-    - `429-441` TOTP
-    - `442-449` WebAuthn / Passkeys
-    - `450-459` Backup codes
-    - `460-525` Mobile approval
-    - `526-541` Delegated approvals
-  - `542-660` Mobile devices
-    - `554-559` POST /api/v1/mobile/challenge
-    - `560-567` GET /api/v1/mobile
-    - `568-575` GET /api/v1/mobile/keylog
-    - `576-594` Key-log statements
-    - `595-599` GET /api/v1/mobile/actions
-    - `600-626` POST /api/v1/mobile
-    - `627-641` PUT /api/v1/mobile
-    - `642-660` POST /api/v1/mobile/login
-  - `661-706` Administration
-    - `666-677` Users — grant `users:read` / `users:write`
-    - `678-695` Roles — grant `roles:read` / `roles:write`
-    - `696-706` Permissions — grant `permissions:read` / `permissions:write`
-- `707-1013` **Events / Queries**
-  - `713-826` Triggers
-    - `715-721` auth_user:created
-    - `722-727` auth_user:confirmed
-    - `728-743` user:role-update
-    - `744-753` auth_send:confirm
-    - `754-758` auth_send:reset
-    - `759-795` auth_oauth:first-callback
-    - `796-802` auth_token:expires
-    - `803-817` auth_mobile:approval
-    - `818-826` auth_mobile:replaced
-  - `827-930` Provides
-    - `834-847` auth_user-encrypt *(query)*
-    - `848-859` auth_verify-signature *(query)*
-    - `860-864` auth_keylog:state *(query)*
-    - `865-872` auth_keylog:append *(query)*
-    - `873-881` auth_keylog:unlink *(query)*
-    - `882-889` auth_action:accept *(query)*
-    - `890-894` auth_action:result *(query)*
-    - `895-899` auth_ledger:flush *(query)*
-    - `900-909` auth_mobile:verify-client *(query)*
-    - `910-916` auth_mobile:fingerprint *(query)*
-    - `917-922` auth_mobile:approval-state *(query)*
-    - `923-930` auth_mobile:resolve *(query)*
-  - `931-1013` Consumes
-    - `933-963` auth_user:delete *(query, fan-out)*
-    - `964-972` auth_delete:unconfirmed *(signal)*
-    - `973-981` peering_integrity *(provider, only with `peering`)*
-    - `982-989` auth_login:admit *(query, fan-out)*
-    - `990-997` auth_credentials:admit *(query, fan-out)*
-    - `998-1007` auth_mobile:delegate *(query)*
-    - `1008-1013` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+- `101-115` **At a glance**
+- `116-782` **API**
+  - `123-128` Health
+    - `125-128` GET /api/health
+  - `129-142` Bootstrap
+    - `134-137` GET /api/v1/dev/setup
+    - `138-142` POST /api/v1/dev/setup
+  - `143-356` Accounts & Sessions
+    - `145-150` POST /api/v1/users/create
+    - `151-154` POST /api/v1/users/login/available
+    - `155-170` POST /api/v1/users/login
+    - `171-174` GET /api/v1/users/logout
+    - `175-195` Login gate
+    - `196-216` Credential gate
+    - `217-248` Mobile clients
+    - `249-257` Session flags
+    - `258-267` GET /api/v1/users/me/available
+    - `268-301` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
+    - `302-336` Verification
+    - `337-345` Email confirmation
+    - `346-356` Password reset
+  - `357-395` OAuth providers
+    - `369-395` Sign-in from a native app
+  - `396-417` Personal JWT Tokens
+  - `418-545` Two-Factor Authentication
+    - `429-432` GET /api/v1/users/2fa
+    - `433-445` TOTP
+    - `446-453` WebAuthn / Passkeys
+    - `454-463` Backup codes
+    - `464-529` Mobile approval
+    - `530-545` Delegated approvals
+  - `546-664` Mobile devices
+    - `558-563` POST /api/v1/mobile/challenge
+    - `564-571` GET /api/v1/mobile
+    - `572-579` GET /api/v1/mobile/keylog
+    - `580-598` Key-log statements
+    - `599-603` GET /api/v1/mobile/actions
+    - `604-630` POST /api/v1/mobile
+    - `631-645` PUT /api/v1/mobile
+    - `646-664` POST /api/v1/mobile/login
+  - `665-710` Administration
+    - `670-681` Users — grant `users:read` / `users:write`
+    - `682-699` Roles — grant `roles:read` / `roles:write`
+    - `700-710` Permissions — grant `permissions:read` / `permissions:write`
+  - `711-782` Errors
+- `783-1089` **Events / Queries**
+  - `789-902` Triggers
+    - `791-797` auth_user:created
+    - `798-803` auth_user:confirmed
+    - `804-819` user:role-update
+    - `820-829` auth_send:confirm
+    - `830-834` auth_send:reset
+    - `835-871` auth_oauth:first-callback
+    - `872-878` auth_token:expires
+    - `879-893` auth_mobile:approval
+    - `894-902` auth_mobile:replaced
+  - `903-1006` Provides
+    - `910-923` auth_user-encrypt *(query)*
+    - `924-935` auth_verify-signature *(query)*
+    - `936-940` auth_keylog:state *(query)*
+    - `941-948` auth_keylog:append *(query)*
+    - `949-957` auth_keylog:unlink *(query)*
+    - `958-965` auth_action:accept *(query)*
+    - `966-970` auth_action:result *(query)*
+    - `971-975` auth_ledger:flush *(query)*
+    - `976-985` auth_mobile:verify-client *(query)*
+    - `986-992` auth_mobile:fingerprint *(query)*
+    - `993-998` auth_mobile:approval-state *(query)*
+    - `999-1006` auth_mobile:resolve *(query)*
+  - `1007-1089` Consumes
+    - `1009-1039` auth_user:delete *(query, fan-out)*
+    - `1040-1048` auth_delete:unconfirmed *(signal)*
+    - `1049-1057` peering_integrity *(provider, only with `peering`)*
+    - `1058-1065` auth_login:admit *(query, fan-out)*
+    - `1066-1073` auth_credentials:admit *(query, fan-out)*
+    - `1074-1083` auth_mobile:delegate *(query)*
+    - `1084-1089` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->
 
 The public integration surface of the `auth` additive: the REST API it exposes
@@ -99,16 +100,16 @@ Terminology used throughout this document:
 
 ## At a glance
 
-|                  |                                                                                                                                                                                                                       |
-|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Mount            | REST under `/auth/api`, versioned `/v1`; no pages, no frontend                                                                                                                                                        |
-| Requires         | WebFluid `>=1.0.0rc1`; extensions `scheduling`, `sqlalchemy`, `security`, `events`, `cache`, `jwt`                                                                                                                    |
-| Gates            | session (`require_user` → verified email → `require_2fa`), admin `is_admin` + grant, **mobile client** (`X-Client-Ident` + platform user agent)                                                                       |
-| Secret           | `MOBILE_SECRET` → `AUTH_MOBILE_SECRET` (`[auth]` in the app config, generated)                                                                                                                                        |
-| Config           | `AUTH_2FA_*` (issuer, backup codes, WebAuthn RP), `AUTH_ADMIN_ROLE_REQUIRES_2FA`, `AUTH_PROVIDER_APP_REDIRECTS`, `AUTH_PROVIDER_APP_TTL`, `AUTH_JWT_MAX_DAYS`, `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE`, `AUTH_LEDGER_FLUSH_INTERVAL` |
-| Emits            | `auth_user:created`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`             |
-| Provides         | `auth_mobile:verify-client`, `auth_user-encrypt`, `auth_verify-signature`, `auth_keylog:*`, `auth_action:*`, `auth_ledger:flush`, `auth_mobile:fingerprint`, `auth_mobile:approval-state`, `auth_mobile:resolve`      |
-| Extension points | `auth_user:delete` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                      |
+|                  |                                                                                                                                                                                                                                                                                                                                                   |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Mount            | REST under `/auth/api`, versioned `/v1`; no pages, no frontend                                                                                                                                                                                                                                                                                    |
+| Requires         | WebFluid `>=1.0.0rc1`; extensions `scheduling`, `sqlalchemy`, `security`, `events`, `cache`, `jwt`                                                                                                                                                                                                                                                |
+| Gates            | session (`require_user` → verified email → `require_2fa`), admin `is_admin` + grant, **mobile client** (`X-Client-Ident` + platform user agent)                                                                                                                                                                                                   |
+| Secret           | `MOBILE_SECRET` → `AUTH_MOBILE_SECRET` (`[auth]` in the app config, generated)                                                                                                                                                                                                                                                                    |
+| Config           | `AUTH_2FA_ISSUER`, `AUTH_2FA_BACKUP_CODE_COUNT`, `AUTH_2FA_BACKUP_CODE_DIGITS`, `AUTH_2FA_WEBAUTHN_RP_ID`, `AUTH_2FA_WEBAUTHN_RP_NAME`, `AUTH_2FA_WEBAUTHN_ORIGIN`, `AUTH_ADMIN_ROLE_REQUIRES_2FA`, `AUTH_PROVIDER_APP_REDIRECTS`, `AUTH_PROVIDER_APP_TTL`, `AUTH_JWT_MAX_DAYS`, `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE`, `AUTH_LEDGER_FLUSH_INTERVAL` |
+| Emits            | `auth_user:created`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`                                                                                                                                         |
+| Provides         | `auth_mobile:verify-client`, `auth_user-encrypt`, `auth_verify-signature`, `auth_keylog:*`, `auth_action:*`, `auth_ledger:flush`, `auth_mobile:fingerprint`, `auth_mobile:approval-state`, `auth_mobile:resolve`                                                                                                                                  |
+| Extension points | `auth_user:delete` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                                                                                                                                                  |
 
 ---
 
@@ -345,7 +346,10 @@ gate nothing can open. The same fallback applies to registration.
 ### Password reset
 
 - **POST /api/v1/users/reset/request** — starts a reset for an email
-  (rate-limited 2/hour). Request: `ResetRequest`. Emits `auth_send:reset`.
+  (rate-limited 2/hour). Request: `ResetRequest`. Answers `{ "status": "ok" }` for every
+  address and emits `auth_send:reset` only for an existing account, so the answer never tells
+  whether an account exists; `400 NO_HANDLER` while no Additive answers `auth_send:reset`. The link
+  starts with `BASE_URL`, never with the request's `Host`.
 - **GET /api/v1/users/reset** — renders the reset page from a `?token=`.
 - **POST /api/v1/users/reset** — sets the new password (rate-limited 10/hour).
   Request: `ResetPassword`. CSRF-protected.
@@ -701,6 +705,78 @@ Endpoints for managing users, roles, and permissions. Every route requires
   (`AdminCreatePermission`).
 - **DELETE /api/v1/admin/permissions/{permission_id}** (`permissions:write`) —
   delete.
+
+---
+
+## Errors
+
+Every error answers `{ "detail": "<CODE>" }` with the status below.
+
+| Code                          | Status  | When                                                                                 |
+|-------------------------------|---------|--------------------------------------------------------------------------------------|
+| `ACTION_SIGNATURE_REQUIRED`   | 401     | An app account's change without the device's signed action.                          |
+| `ALREADY_CONFIRMED`           | 400     | The email address is confirmed already.                                              |
+| `ALREADY_CONNECTED`           | 400     | The provider is connected to the account already.                                    |
+| `ALREADY_LOGGED_IN`           | 400     | Signing in with a session that is signed in.                                         |
+| `AUTHORITY_NOT_ALLOWED`       | 400     | A key-log statement whose authority the route does not accept.                       |
+| `CANNOT_DELETE_SELF`          | 400     | An administrator deleting their own account through the admin API.                   |
+| `CANNOT_REVOKE_OWN_ADMIN`     | 400     | An administrator taking the admin role from themselves.                              |
+| `CONFIRMATION_PENDING`        | 400     | A new confirmation mail while the pending one is still valid.                        |
+| `CREDENTIALS_TAKEN`           | 409     | Registering with a username or email address that is in use.                         |
+| `DELETION_INCOMPLETE`         | 500     | An answer to `auth_user:delete` failed; the account is kept.                         |
+| `EMAIL_NOT_VERIFIED`          | 401     | The route needs a verified email address.                                            |
+| `EMAIL_TAKEN`                 | 400/409 | The email address belongs to another account.                                        |
+| `INVALID_BACKUP_CODE`         | 401     | A wrong or used backup code.                                                         |
+| `INVALID_CHALLENGE`           | 401     | The device challenge is unknown, used or expired.                                    |
+| `INVALID_CODE`                | 400     | The provider-app ticket code is wrong or expired.                                    |
+| `INVALID_CREDENTIALS`         | 401     | A wrong username or password, or an unknown account.                                 |
+| `INVALID_EXPIRY`              | 400     | A token lifetime outside 1 to `AUTH_JWT_MAX_DAYS` days.                              |
+| `INVALID_KEY`                 | 400     | A device key that is not a valid public key.                                         |
+| `INVALID_OTP`                 | 401     | A wrong TOTP code.                                                                   |
+| `INVALID_SESSION`             | 400     | Setting a new password without an open reset session.                                |
+| `INVALID_SIGNATURE`           | 401     | A device signature that does not verify.                                             |
+| `INVALID_TOKEN`               | 400/401 | An invalid or expired confirmation, reset or bearer token.                           |
+| `INVALID_TOKEN_NAME`          | 400     | A token name outside 1–64 characters or used by a live token.                        |
+| `INVALID_TOKEN_PAYLOAD`       | 400     | A token payload with anything but `permissions`.                                     |
+| `KEYLOG_CONFLICT`             | 409     | The key-log statement collides with a concurrent change.                             |
+| `KEYLOG_MISMATCH`             | 400     | The statement does not continue the account's key log.                               |
+| `MISSING_CURRENT_PASSWORD`    | 400     | Changing the password or email address without the current password.                 |
+| `MISSING_TOKEN`               | 400     | A confirmation or reset link without `token`.                                        |
+| `MOBILE_ALREADY_ENROLLED`     | 409     | The account has a device already.                                                    |
+| `MOBILE_APPROVAL_DENIED`      | 401/409 | The device denied the sign-in.                                                       |
+| `MOBILE_APPROVAL_EXPIRED`     | 401     | The approval expired before the device answered.                                     |
+| `MOBILE_APPROVAL_PENDING`     | 409     | The approval is still open.                                                          |
+| `MOBILE_APPROVAL_UNAVAILABLE` | 409     | No approval can be started for this sign-in.                                         |
+| `MOBILE_AUTH_FAILED`          | 401     | The device sign-in failed.                                                           |
+| `NOT_LOGGED_IN`               | 400     | Signing out without a session.                                                       |
+| `NO_CHALLENGE`                | 400     | A WebAuthn verification without an open challenge.                                   |
+| `NO_EMAIL`                    | 400     | Verifying an account that has no email address.                                      |
+| `NO_HANDLER`                  | 400     | No Additive answers `auth_send:confirm` or `auth_send:reset`, so no mail can go out. |
+| `PERMISSION_ALREADY_ON_ROLE`  | 409     | The role holds the permission already.                                               |
+| `PERMISSION_EXISTS`           | 409     | A permission of that name exists.                                                    |
+| `PERMISSION_NOT_ON_ROLE`      | 404     | The role does not hold the permission.                                               |
+| `PRODUCTION_MODE`             | 403     | The initial setup outside debug mode.                                                |
+| `PROVIDER_APP_EXPIRED`        | 400     | The provider-app sign-in ticket expired.                                             |
+| `PROVIDER_ONLY`               | 400     | The account signs in through a provider only.                                        |
+| `REAUTHENTICATION_REQUIRED`   | 403     | The device action needs a fresh sign-in.                                             |
+| `ROLES_NOT_ALLOWED`           | 400     | A registration that asks for roles.                                                  |
+| `ROLE_EXISTS`                 | 409     | A role of that name exists.                                                          |
+| `SETUP_ALREADY_PERFORMED`     | 403     | The initial setup ran already.                                                       |
+| `TOKEN_EXISTS`                | 400     | A live token of that name exists.                                                    |
+| `TOO_MANY_ATTEMPTS`           | 429     | Ten failed second-factor checks of the account within 15 minutes.                    |
+| `TWO_FA_ALREADY_SETUP`        | 400     | TOTP is set up already.                                                              |
+| `TWO_FA_NOT_SETUP`            | 400     | The second factor is not set up.                                                     |
+| `TWO_FA_REQUIRED`             | 401     | The route needs a completed second factor.                                           |
+| `UNKNOWN_CREDENTIAL`          | 400     | No such WebAuthn credential.                                                         |
+| `UNKNOWN_PERMISSION`          | 404     | No such permission.                                                                  |
+| `UNKNOWN_ROLE`                | 404     | No such role.                                                                        |
+| `UNKNOWN_TOKEN`               | 400     | No live token of the caller with that `iat`.                                         |
+| `UNKNOWN_USER`                | 400/404 | No such account.                                                                     |
+| `USERNAME_TAKEN`              | 400/409 | The username belongs to another account.                                             |
+| `USER_ALREADY_IN_ROLE`        | 409     | The account holds the role already.                                                  |
+| `USER_NOT_IN_ROLE`            | 404     | The account does not hold the role.                                                  |
+| `WEBAUTHN_FAILED`             | 400/401 | The WebAuthn registration or assertion does not verify.                              |
+| `WRONG_NUMBER`                | 400     | The device picked the wrong number of the approval.                                  |
 
 ---
 

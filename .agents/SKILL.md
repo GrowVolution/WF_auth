@@ -14,7 +14,7 @@ the task needs.
 - `33-51` **Rules**
 - `52-85` **Recipes**
 - `86-93` **Verify**
-- `94-175` **Contract map**
+- `94-176` **Contract map**
 <!-- /index -->
 
 `auth` is a headless identity core: JSON only, and the one place where accounts, sessions and
@@ -96,80 +96,81 @@ async def purge(data: dict) -> dict:
 <!-- index CONTRACT.md -->
 Sections of `CONTRACT.md`, as that file stands now:
 
-- `100-114` **At a glance**
-- `115-706` **API**
-  - `122-127` Health
-    - `124-127` GET /api/health
-  - `128-141` Bootstrap
-    - `133-136` GET /api/v1/dev/setup
-    - `137-141` POST /api/v1/dev/setup
-  - `142-352` Accounts & Sessions
-    - `144-149` POST /api/v1/users/create
-    - `150-153` POST /api/v1/users/login/available
-    - `154-169` POST /api/v1/users/login
-    - `170-173` GET /api/v1/users/logout
-    - `174-194` Login gate
-    - `195-215` Credential gate
-    - `216-247` Mobile clients
-    - `248-256` Session flags
-    - `257-266` GET /api/v1/users/me/available
-    - `267-300` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
-    - `301-335` Verification
-    - `336-344` Email confirmation
-    - `345-352` Password reset
-  - `353-391` OAuth providers
-    - `365-391` Sign-in from a native app
-  - `392-413` Personal JWT Tokens
-  - `414-541` Two-Factor Authentication
-    - `425-428` GET /api/v1/users/2fa
-    - `429-441` TOTP
-    - `442-449` WebAuthn / Passkeys
-    - `450-459` Backup codes
-    - `460-525` Mobile approval
-    - `526-541` Delegated approvals
-  - `542-660` Mobile devices
-    - `554-559` POST /api/v1/mobile/challenge
-    - `560-567` GET /api/v1/mobile
-    - `568-575` GET /api/v1/mobile/keylog
-    - `576-594` Key-log statements
-    - `595-599` GET /api/v1/mobile/actions
-    - `600-626` POST /api/v1/mobile
-    - `627-641` PUT /api/v1/mobile
-    - `642-660` POST /api/v1/mobile/login
-  - `661-706` Administration
-    - `666-677` Users — grant `users:read` / `users:write`
-    - `678-695` Roles — grant `roles:read` / `roles:write`
-    - `696-706` Permissions — grant `permissions:read` / `permissions:write`
-- `707-1013` **Events / Queries**
-  - `713-826` Triggers
-    - `715-721` auth_user:created
-    - `722-727` auth_user:confirmed
-    - `728-743` user:role-update
-    - `744-753` auth_send:confirm
-    - `754-758` auth_send:reset
-    - `759-795` auth_oauth:first-callback
-    - `796-802` auth_token:expires
-    - `803-817` auth_mobile:approval
-    - `818-826` auth_mobile:replaced
-  - `827-930` Provides
-    - `834-847` auth_user-encrypt *(query)*
-    - `848-859` auth_verify-signature *(query)*
-    - `860-864` auth_keylog:state *(query)*
-    - `865-872` auth_keylog:append *(query)*
-    - `873-881` auth_keylog:unlink *(query)*
-    - `882-889` auth_action:accept *(query)*
-    - `890-894` auth_action:result *(query)*
-    - `895-899` auth_ledger:flush *(query)*
-    - `900-909` auth_mobile:verify-client *(query)*
-    - `910-916` auth_mobile:fingerprint *(query)*
-    - `917-922` auth_mobile:approval-state *(query)*
-    - `923-930` auth_mobile:resolve *(query)*
-  - `931-1013` Consumes
-    - `933-963` auth_user:delete *(query, fan-out)*
-    - `964-972` auth_delete:unconfirmed *(signal)*
-    - `973-981` peering_integrity *(provider, only with `peering`)*
-    - `982-989` auth_login:admit *(query, fan-out)*
-    - `990-997` auth_credentials:admit *(query, fan-out)*
-    - `998-1007` auth_mobile:delegate *(query)*
-    - `1008-1013` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+- `101-115` **At a glance**
+- `116-782` **API**
+  - `123-128` Health
+    - `125-128` GET /api/health
+  - `129-142` Bootstrap
+    - `134-137` GET /api/v1/dev/setup
+    - `138-142` POST /api/v1/dev/setup
+  - `143-356` Accounts & Sessions
+    - `145-150` POST /api/v1/users/create
+    - `151-154` POST /api/v1/users/login/available
+    - `155-170` POST /api/v1/users/login
+    - `171-174` GET /api/v1/users/logout
+    - `175-195` Login gate
+    - `196-216` Credential gate
+    - `217-248` Mobile clients
+    - `249-257` Session flags
+    - `258-267` GET /api/v1/users/me/available
+    - `268-301` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
+    - `302-336` Verification
+    - `337-345` Email confirmation
+    - `346-356` Password reset
+  - `357-395` OAuth providers
+    - `369-395` Sign-in from a native app
+  - `396-417` Personal JWT Tokens
+  - `418-545` Two-Factor Authentication
+    - `429-432` GET /api/v1/users/2fa
+    - `433-445` TOTP
+    - `446-453` WebAuthn / Passkeys
+    - `454-463` Backup codes
+    - `464-529` Mobile approval
+    - `530-545` Delegated approvals
+  - `546-664` Mobile devices
+    - `558-563` POST /api/v1/mobile/challenge
+    - `564-571` GET /api/v1/mobile
+    - `572-579` GET /api/v1/mobile/keylog
+    - `580-598` Key-log statements
+    - `599-603` GET /api/v1/mobile/actions
+    - `604-630` POST /api/v1/mobile
+    - `631-645` PUT /api/v1/mobile
+    - `646-664` POST /api/v1/mobile/login
+  - `665-710` Administration
+    - `670-681` Users — grant `users:read` / `users:write`
+    - `682-699` Roles — grant `roles:read` / `roles:write`
+    - `700-710` Permissions — grant `permissions:read` / `permissions:write`
+  - `711-782` Errors
+- `783-1089` **Events / Queries**
+  - `789-902` Triggers
+    - `791-797` auth_user:created
+    - `798-803` auth_user:confirmed
+    - `804-819` user:role-update
+    - `820-829` auth_send:confirm
+    - `830-834` auth_send:reset
+    - `835-871` auth_oauth:first-callback
+    - `872-878` auth_token:expires
+    - `879-893` auth_mobile:approval
+    - `894-902` auth_mobile:replaced
+  - `903-1006` Provides
+    - `910-923` auth_user-encrypt *(query)*
+    - `924-935` auth_verify-signature *(query)*
+    - `936-940` auth_keylog:state *(query)*
+    - `941-948` auth_keylog:append *(query)*
+    - `949-957` auth_keylog:unlink *(query)*
+    - `958-965` auth_action:accept *(query)*
+    - `966-970` auth_action:result *(query)*
+    - `971-975` auth_ledger:flush *(query)*
+    - `976-985` auth_mobile:verify-client *(query)*
+    - `986-992` auth_mobile:fingerprint *(query)*
+    - `993-998` auth_mobile:approval-state *(query)*
+    - `999-1006` auth_mobile:resolve *(query)*
+  - `1007-1089` Consumes
+    - `1009-1039` auth_user:delete *(query, fan-out)*
+    - `1040-1048` auth_delete:unconfirmed *(signal)*
+    - `1049-1057` peering_integrity *(provider, only with `peering`)*
+    - `1058-1065` auth_login:admit *(query, fan-out)*
+    - `1066-1073` auth_credentials:admit *(query, fan-out)*
+    - `1074-1083` auth_mobile:delegate *(query)*
+    - `1084-1089` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->

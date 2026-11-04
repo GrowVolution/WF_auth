@@ -49,7 +49,7 @@
   ],
   "PROVIDER_ONLY": [
     "Must login with provider",
-    "Login nur über Provider möglich"
+    "Anmeldung nur über den Provider möglich"
   ],
   "NOT_LOGGED_IN": [
     "Not logged in",
@@ -98,10 +98,6 @@
   "UNKNOWN_ERROR": [
     "Unknown error",
     "Unbekannter Fehler"
-  ],
-  "UNKNOWN_EMAIL": [
-    "Unknown email address",
-    "Unbekannte E-Mail-Adresse"
   ],
   "MISSING_CURRENT_PASSWORD": [
     "Missing current password",
