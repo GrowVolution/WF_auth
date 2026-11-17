@@ -1,6 +1,5 @@
-from webfluid.core.ext import db, events, cache
+from webfluid.core.ext import db, events
 from sqlalchemy import select, delete
-from sqlalchemy.exc import SQLAlchemyError
 from datetime import datetime, UTC, timedelta
 from typing import TYPE_CHECKING
 
@@ -38,19 +37,3 @@ def get_watcher(fluid: "Fluid"):
 
     return watcher
 
-
-async def cache_revoked():
-    now = datetime.now(UTC)
-    try:
-        async with db.async_executor(model=Token) as e:
-            result = await e.exec(select(Token).where(Token.revoked == True))
-            revoked = result.all()
-    except SQLAlchemyError as exc:
-        raise RuntimeError(
-            "Cannot load token revocations. Run migrations and restore database "
-            "access before enabling auth."
-        ) from exc
-
-    for token in revoked:
-        seconds = int((token.exp.replace(tzinfo=UTC) - now).total_seconds())
-        if seconds > 0: await cache.aset(f"jwt:revoked:{token.id}", "1", seconds)

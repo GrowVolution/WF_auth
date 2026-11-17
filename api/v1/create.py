@@ -9,13 +9,15 @@ from sqlalchemy import select, or_
 from typing import Optional
 
 from ...schemas.v1 import CreateUser, InitialSetup
-from ..utils import admit
+from ..utils import admit, admit_username
+
+SETUP_FIELDS = { "admin_user": ("username", "email"), "admin_role": ("name",) }
 
 
 async def _make_response_and_trigger(
-        request: Request, user: User
+        request: Request, user: User, source: str = "registration"
 ) -> JSONResponse:
-    trigger_created(request, user)
+    trigger_created(request, user, source)
     request.session.clear()
     request.session["user_id"] = user.id
     return s.token_service.csrf_response(request)
@@ -43,7 +45,7 @@ async def create_user(create: CreateUser, e) -> User:
     ), True)
 
 
-def trigger_created(request: Request, user: User):
+def trigger_created(request: Request, user: User, source: str = "registration"):
     from ... import additive
     from .verification import confirmation_link, locale
     token = s.token_service.generate_token({ "user_id": user.id }, "confirm")
@@ -58,6 +60,43 @@ def trigger_created(request: Request, user: User):
     except ValueError:
         log_factory.warning(f"[{additive.name}] No confirmation handler.")
         user.email_verified = True
+    events.trigger(additive.unique_name("user:registered"),
+                   {"user_id": user.id, "username": user.username, "source": source})
+
+
+def _setup_value(value):
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+async def setup_defaults() -> dict:
+    from ... import additive
+    name = additive.unique_name("setup:defaults")
+    if not events.has_query(name): return {}
+    answers = await events.request(name, None, return_exceptions=True)
+    merged = {}
+    for answer in answers if isinstance(answers, list) else [answers]:
+        if isinstance(answer, BaseException):
+            log_factory.exception(answer, f"[{additive.name}] A setup:defaults handler failed.")
+            continue
+        if not isinstance(answer, dict): continue
+        for group, fields in SETUP_FIELDS.items():
+            for field in fields:
+                spec = (answer.get(group) or {}).get(field)
+                if not isinstance(spec, dict): continue
+                known = merged.get(group, {}).get(field)
+                if known is not None and known["locked"]: continue
+                merged.setdefault(group, {})[field] = {"value": _setup_value(spec.get("value")),
+                                                       "locked": spec.get("locked") is True}
+    return merged
+
+
+def _locked_mismatch(setup: InitialSetup, defaults: dict) -> bool:
+    values = {"admin_user": {"username": setup.admin_user.username, "email": setup.admin_user.email},
+              "admin_role": {"name": setup.admin_role.name}}
+    for group, fields in defaults.items():
+        for field, spec in fields.items():
+            if spec["locked"] and spec["value"] is not None and values[group][field] != spec["value"]: return True
+    return False
 
 
 async def setup_available(user: Optional[User] = s.user_service.current_user):
@@ -66,7 +105,8 @@ async def setup_available(user: Optional[User] = s.user_service.current_user):
     async with db.async_executor(model=User) as e:
         users = await e.exec(select(User).limit(1))
         roles = await e.exec(select(Role).limit(1))
-        return { "available": not (users.first() or roles.first()) }
+        available = not (users.first() or roles.first())
+    return { "available": available, "defaults": await setup_defaults() if available else {} }
 
 
 async def setup_request(
@@ -85,6 +125,11 @@ async def setup_request(
             detail="SETUP_ALREADY_PERFORMED"
         )
     await admit("setup")
+    if _locked_mismatch(setup, await setup_defaults()):
+        raise HTTPException(
+            status_code=422,
+            detail="SETUP_FIELD_LOCKED"
+        )
 
     async with db.async_executor(model=User) as e:
         users = await e.exec(select(User).limit(1))
@@ -131,7 +176,7 @@ async def setup_request(
         ), True)
         user.roles.append(role)
 
-        response = await _make_response_and_trigger(request, user)
+        response = await _make_response_and_trigger(request, user, "setup")
         return response
 
 
@@ -142,6 +187,7 @@ async def default_request(request: Request, create: CreateUser):
             detail="ROLES_NOT_ALLOWED"
         )
     await admit("register")
+    await admit_username(create.username)
 
     async with db.async_executor(model=User) as e:
         user = await create_user(create, e)

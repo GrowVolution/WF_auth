@@ -1,7 +1,7 @@
 from test_keylog import PASSWORD, Session
 
 REFUSING = { "active": False, "methods": [] }
-CREDENTIALS = { "mode": None, "asked": [] }
+CREDENTIALS = { "mode": None, "asked": [], "username": None }
 
 
 def _install():
@@ -21,6 +21,7 @@ def _install_credentials():
 
     async def gate(data):
         CREDENTIALS["asked"].append(data)
+        if data["credential"] == "username": return CREDENTIALS["username"]
         if CREDENTIALS["mode"] == "raise": raise RuntimeError("gate down")
         return CREDENTIALS["mode"]
 
@@ -76,9 +77,18 @@ async def test_the_credential_gate_guards_password_changes(client_factory):
         assert response.status_code == 403 and response.json()["detail"] == "LINKED_BROWSER"
 
         asked = len(CREDENTIALS["asked"])
-        response = await patch({ "username": "credentials-renamed" })
+        response = await patch({ "username": "credentials" })
         assert response.status_code == 200, response.text
         assert len(CREDENTIALS["asked"]) == asked
+
+        CREDENTIALS["username"] = "USERNAME_LOCKED"
+        response = await patch({ "username": "credentials-renamed" })
+        assert response.status_code == 403 and response.json()["detail"] == "USERNAME_LOCKED"
+        assert CREDENTIALS["asked"][-1] == { "credential": "username", "user_id": uid }
+
+        CREDENTIALS["username"] = None
+        response = await patch({ "username": "credentials-renamed" })
+        assert response.status_code == 200, response.text
 
         CREDENTIALS["mode"] = 42
         response = await patch({ **changed, "username": "credentials-renamed" })
@@ -89,6 +99,7 @@ async def test_the_credential_gate_guards_password_changes(client_factory):
         assert response.status_code == 503 and response.json()["detail"] == "CREDENTIAL_GATE_FAILED"
     finally:
         CREDENTIALS["mode"] = None
+        CREDENTIALS["username"] = None
 
     response = await patch({ **changed, "username": "credentials-renamed" })
     assert response.status_code == 200, response.text

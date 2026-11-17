@@ -2,9 +2,53 @@
 
 What changed in the Authentication API, newest first.
 
+### Username gate, setup defaults and revocations after start — 17 November 2026
+
+Requires WebFluid with the `server:running` signal.
+
+- **Revoked tokens are cached once the server runs.** The re-cache of revoked personal tokens moved
+  from the startup job to a `server:running` listener, so it no longer delays or breaks the start and
+  runs once per process. Until it has finished, a request carrying a bearer token waits up to five
+  seconds for it and otherwise answers `503 REVOCATIONS_UNAVAILABLE` with `Retry-After: 30`; session
+  requests are unaffected. A failed load is retried every 30 seconds and logged.
+- **Username gate.** Registration, the administrator's account creation and a username change ask the
+  fan-out query `auth_username:admit` with `{ username, user_id }`. A handler answers `true`/`null` to
+  admit, an uppercase error code such as `USERNAME_RESERVED` to refuse with that code, or anything else
+  to refuse with `403 USERNAME_NOT_ADMITTED`; a failing handler refuses with `503 USERNAME_GATE_FAILED`.
+  Sign-ups through an OAuth provider skip refused name candidates.
+- **Defaults for the initial setup.** `GET /api/v1/dev/setup` also returns `defaults`, merged from the
+  fan-out query `auth_setup:defaults` (`{ admin_user: { username, email }, admin_role: { name } }`, each
+  `{ value, locked }`). `POST /api/v1/dev/setup` refuses a changed locked field with
+  `422 SETUP_FIELD_LOCKED`.
+- **`auth_user:registered` names its source.** The signal carries `source`: `setup` for the initial
+  setup, `registration` otherwise.
+
 ## 1.1a1
 
 Requires WebFluid `1.0.0rc1`.
+
+### Deletion requirements
+
+Additives can now say what has to happen before an account may be deleted. They answer the fan-out
+query `auth_user:delete:requirements` with entries made of a translated description, a
+`requirement_met` flag and an optional link. `GET /users/me/deletion` (and
+`GET /admin/users/{id}/deletion`) return the list; both delete routes answer
+`409 DELETION_REQUIREMENTS_UNMET` and the unconfirmed-account sweep skips the account while an entry
+is unmet. A handler that fails blocks the deletion with `503 DELETION_GATE_FAILED`.
+
+### Username changes pass the credential gate
+
+`PATCH /users/me` asks `auth_credentials:admit` with `credential: "username"` before it renames an
+account, so an additive can protect a username.
+
+**Upgrade:** a handler of `auth_credentials:admit` that refuses every credential it does not know now
+also refuses username changes. Answer `None` for `username` unless you mean to block it.
+
+### `auth_user:registered`
+
+A new internal signal carries `{ user_id, username }` after a registration. Subscribe to it instead of
+`auth_user:created` when you only need to know that an account exists: a handler on
+`auth_user:created` counts as the confirmation mailer.
 
 ### Code structure
 

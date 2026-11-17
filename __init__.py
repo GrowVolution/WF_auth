@@ -1,6 +1,6 @@
 from webfluid import Additive, Fluid
 from webfluid.core.constants import EXT_BABEL
-from webfluid.core.ext import scheduler, babel
+from webfluid.core.ext import scheduler, babel, events as bus
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.date import DateTrigger
 from apscheduler.triggers.interval import IntervalTrigger
@@ -61,5 +61,6 @@ async def before_enable(fluid: Fluid):
         from .i18n import translations
         babel.update_translations("messages", translations)
 
-    from .jobs import cache_revoked
-    await cache_revoked()
+    from .services import RevocationService
+    bus.event("server:running")(RevocationService.running)
+    fluid.before_request(RevocationService.guard)

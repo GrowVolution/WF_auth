@@ -123,6 +123,13 @@ affected account, after it is committed.
 **Deleting an account** asks every Additive that keeps data about it, through the fan-out
 `auth_user:delete`, to remove that data in the same step.
 
+**Before an account can be deleted**, every Additive may name requirements through the fan-out
+`auth_user:delete:requirements`, for example an export that has to be downloaded first. Each entry is
+a short translated sentence, a flag saying whether it is met, and optionally a link to the place where
+the user settles it. `GET /auth/api/v1/users/me/deletion` returns the list, and the account can only
+be deleted once every entry is met. The server enforces this for the user, for administrators and for
+the automatic removal of unconfirmed accounts alike.
+
 ---
 
 ## Installing and enabling
@@ -188,6 +195,8 @@ for production before the first person enrols one.
 | App routes answer `401 INVALID_CLIENT` / `INVALID_USER_AGENT` | The app was built with another secret, or its user agent is not in product form |
 | `403 LOGIN_NOT_ADMITTED` or another code        | An Additive's login gate refused the method                                                 |
 | `503 LOGIN_GATE_FAILED`                         | A login gate handler raised — the sign-in is refused rather than waved through              |
+| `409 DELETION_REQUIREMENTS_UNMET`               | An Additive still names an unmet requirement — read `GET /users/me/deletion`                |
+| `503 DELETION_GATE_FAILED`                      | A handler of `auth_user:delete:requirements` raised — the deletion is refused rather than waved through |
 | Passkeys fail in production                     | `AUTH_2FA_WEBAUTHN_RP_ID` / `…_ORIGIN` still point at localhost                             |
 | Native provider sign-in is refused              | The app's redirect is not listed in `AUTH_PROVIDER_APP_REDIRECTS`                                |
 | Auth cannot load token revocations    | Database access or tables are unavailable — restore access, run migrations and restart                         |

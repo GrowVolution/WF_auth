@@ -10,7 +10,7 @@ from ...exceptions import ProviderAppError
 from ...schemas.v1 import LoginUser
 from ...services import CredentialService, ProviderAppService, MobileService, ApprovalService
 from ...utils.claims import normalized_claims
-from ..utils import admit
+from ..utils import admit, username_admitted
 from .create import trigger_created
 
 
@@ -114,7 +114,7 @@ async def callback_request(
                 exists = await e.exec(select(User).where(
                     User.username == username
                 ))
-                if not exists.first(): break
+                if not exists.first() and await username_admitted(username): break
                 username = f"{base_username}_{i}"
                 i += 1
 

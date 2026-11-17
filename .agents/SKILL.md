@@ -11,10 +11,10 @@ it points to opens with an index of the same shape — read those first 30 lines
 the task needs.
 
 - `24-32` **Do not build what it already does**
-- `33-51` **Rules**
-- `52-85` **Recipes**
-- `86-93` **Verify**
-- `94-176` **Contract map**
+- `33-60` **Rules**
+- `61-111` **Recipes**
+- `112-121` **Verify**
+- `122-209` **Contract map**
 <!-- /index -->
 
 `auth` is a headless identity core: JSON only, and the one place where accounts, sessions and
@@ -45,9 +45,18 @@ needs any of the things below, the answer is to call or extend `auth`, not to wr
 5. **Store data against an account only if you also answer `auth_user:delete`.** Open your own
    executor in the handler, delete only what you own, raise to abort, answer a dict.
 6. **Gate sign-ins and credential changes through the fan-out queries** `auth_login:admit` and
-   `auth_credentials:admit` instead of wrapping `auth`'s routes.
-7. **Never import from `additives.auth`.** Use its REST API from clients and its queries from
+   `auth_credentials:admit` instead of wrapping `auth`'s routes. `auth_credentials:admit` also
+   covers `username`; answer `None` for every credential you do not mean to protect.
+7. **Name what must happen before an account is deleted through `auth_user:delete:requirements`**
+   instead of raising in `auth_user:delete`. Translate the description for the given `locale`,
+   answer no entry for accounts you know nothing about, and still verify the requirement in your
+   `auth_user:delete` handler.
+8. **Never import from `additives.auth`.** Use its REST API from clients and its queries from
    server code.
+9. **Gate usernames and the debug setup through the fan-out queries.** Answer `auth_username:admit`
+   with an uppercase code to refuse a name and `auth_setup:defaults` to prefill or lock setup fields;
+   never patch `auth` routes. Bearer tokens answer `503 REVOCATIONS_UNAVAILABLE` until the revocations
+   are cached after `server:running` — retry, do not bypass.
 
 ## Recipes
 
@@ -80,6 +89,23 @@ async def purge(data: dict) -> dict:
     return {"status": "ok", "rows": count}
 ```
 
+**Keep an account until something is settled**
+
+```python
+events.query("auth_user:delete:requirements", False)(requirements)
+
+async def requirements(data: dict) -> list[dict]:
+    async with db.async_executor(model=MyRow) as e:
+        pending = await open_exports(e, data["user_id"])
+    if not pending: return []
+    async with babel.aforce(data["locale"]):
+        text = babel.gettext("MY_EXPORT_REQUIRED")
+    return [{"id": "my-id:export", "description": text, "requirement_met": False, "link": "/my-id/export"}]
+```
+
+**React to a new account without touching the confirmation mail:** subscribe to the internal
+signal `auth_user:registered` (`{ user_id, username }`), not to `auth_user:created`.
+
 **Encrypt something only the user's phone can read:** `auth_user-encrypt` with
 `{ user_id, data: <base64url> }` answers an `x1.` envelope, or `null` without a device.
 
@@ -88,6 +114,8 @@ async def purge(data: dict) -> dict:
 - `GET /auth/api/v1/users/me/available` tells signed in from signed out; `/users/me`'s `401`
   detail names the missing rung (`EMAIL_NOT_VERIFIED`, `TWO_FA_REQUIRED`).
 - A mobile route called without the headers answers `401 INVALID_CLIENT`.
+- `GET /auth/api/v1/users/me/deletion` lists your requirement; `DELETE /users/me` answers
+  `409 DELETION_REQUIREMENTS_UNMET` while it is unmet.
 - The Additive's tests live in `tests/` (gitignored); run them with
   `python -m pytest -q -p no:cacheprovider` from that directory.
 
@@ -96,81 +124,86 @@ async def purge(data: dict) -> dict:
 <!-- index CONTRACT.md -->
 Sections of `CONTRACT.md`, as that file stands now:
 
-- `101-115` **At a glance**
-- `116-782` **API**
-  - `123-128` Health
-    - `125-128` GET /api/health
-  - `129-142` Bootstrap
-    - `134-137` GET /api/v1/dev/setup
-    - `138-142` POST /api/v1/dev/setup
-  - `143-356` Accounts & Sessions
-    - `145-150` POST /api/v1/users/create
-    - `151-154` POST /api/v1/users/login/available
-    - `155-170` POST /api/v1/users/login
-    - `171-174` GET /api/v1/users/logout
-    - `175-195` Login gate
-    - `196-216` Credential gate
-    - `217-248` Mobile clients
-    - `249-257` Session flags
-    - `258-267` GET /api/v1/users/me/available
-    - `268-301` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
-    - `302-336` Verification
-    - `337-345` Email confirmation
-    - `346-356` Password reset
-  - `357-395` OAuth providers
-    - `369-395` Sign-in from a native app
-  - `396-417` Personal JWT Tokens
-  - `418-545` Two-Factor Authentication
-    - `429-432` GET /api/v1/users/2fa
-    - `433-445` TOTP
-    - `446-453` WebAuthn / Passkeys
-    - `454-463` Backup codes
-    - `464-529` Mobile approval
-    - `530-545` Delegated approvals
-  - `546-664` Mobile devices
-    - `558-563` POST /api/v1/mobile/challenge
-    - `564-571` GET /api/v1/mobile
-    - `572-579` GET /api/v1/mobile/keylog
-    - `580-598` Key-log statements
-    - `599-603` GET /api/v1/mobile/actions
-    - `604-630` POST /api/v1/mobile
-    - `631-645` PUT /api/v1/mobile
-    - `646-664` POST /api/v1/mobile/login
-  - `665-710` Administration
-    - `670-681` Users — grant `users:read` / `users:write`
-    - `682-699` Roles — grant `roles:read` / `roles:write`
-    - `700-710` Permissions — grant `permissions:read` / `permissions:write`
-  - `711-782` Errors
-- `783-1089` **Events / Queries**
-  - `789-902` Triggers
-    - `791-797` auth_user:created
-    - `798-803` auth_user:confirmed
-    - `804-819` user:role-update
-    - `820-829` auth_send:confirm
-    - `830-834` auth_send:reset
-    - `835-871` auth_oauth:first-callback
-    - `872-878` auth_token:expires
-    - `879-893` auth_mobile:approval
-    - `894-902` auth_mobile:replaced
-  - `903-1006` Provides
-    - `910-923` auth_user-encrypt *(query)*
-    - `924-935` auth_verify-signature *(query)*
-    - `936-940` auth_keylog:state *(query)*
-    - `941-948` auth_keylog:append *(query)*
-    - `949-957` auth_keylog:unlink *(query)*
-    - `958-965` auth_action:accept *(query)*
-    - `966-970` auth_action:result *(query)*
-    - `971-975` auth_ledger:flush *(query)*
-    - `976-985` auth_mobile:verify-client *(query)*
-    - `986-992` auth_mobile:fingerprint *(query)*
-    - `993-998` auth_mobile:approval-state *(query)*
-    - `999-1006` auth_mobile:resolve *(query)*
-  - `1007-1089` Consumes
-    - `1009-1039` auth_user:delete *(query, fan-out)*
-    - `1040-1048` auth_delete:unconfirmed *(signal)*
-    - `1049-1057` peering_integrity *(provider, only with `peering`)*
-    - `1058-1065` auth_login:admit *(query, fan-out)*
-    - `1066-1073` auth_credentials:admit *(query, fan-out)*
-    - `1074-1083` auth_mobile:delegate *(query)*
-    - `1084-1089` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+- `106-120` **At a glance**
+- `121-841` **API**
+  - `128-133` Health
+    - `130-133` GET /api/health
+  - `134-147` Bootstrap
+    - `139-142` GET /api/v1/dev/setup
+    - `143-147` POST /api/v1/dev/setup
+  - `148-386` Accounts & Sessions
+    - `150-155` POST /api/v1/users/create
+    - `156-159` POST /api/v1/users/login/available
+    - `160-175` POST /api/v1/users/login
+    - `176-179` GET /api/v1/users/logout
+    - `180-200` Login gate
+    - `201-222` Credential gate
+    - `223-254` Mobile clients
+    - `255-263` Session flags
+    - `264-273` GET /api/v1/users/me/available
+    - `274-308` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
+    - `309-331` Deletion requirements
+    - `332-366` Verification
+    - `367-375` Email confirmation
+    - `376-386` Password reset
+  - `387-425` OAuth providers
+    - `399-425` Sign-in from a native app
+  - `426-447` Personal JWT Tokens
+  - `448-575` Two-Factor Authentication
+    - `459-462` GET /api/v1/users/2fa
+    - `463-475` TOTP
+    - `476-483` WebAuthn / Passkeys
+    - `484-493` Backup codes
+    - `494-559` Mobile approval
+    - `560-575` Delegated approvals
+  - `576-694` Mobile devices
+    - `588-593` POST /api/v1/mobile/challenge
+    - `594-601` GET /api/v1/mobile
+    - `602-609` GET /api/v1/mobile/keylog
+    - `610-628` Key-log statements
+    - `629-633` GET /api/v1/mobile/actions
+    - `634-660` POST /api/v1/mobile
+    - `661-675` PUT /api/v1/mobile
+    - `676-694` POST /api/v1/mobile/login
+  - `695-743` Administration
+    - `700-714` Users — grant `users:read` / `users:write`
+    - `715-732` Roles — grant `roles:read` / `roles:write`
+    - `733-743` Permissions — grant `permissions:read` / `permissions:write`
+  - `744-756` Username gate and setup defaults
+  - `757-763` Token revocations at start
+  - `764-841` Errors
+- `842-1174` **Events / Queries**
+  - `848-968` Triggers
+    - `850-856` auth_user:created
+    - `857-863` auth_user:registered
+    - `864-869` auth_user:confirmed
+    - `870-885` user:role-update
+    - `886-895` auth_send:confirm
+    - `896-900` auth_send:reset
+    - `901-937` auth_oauth:first-callback
+    - `938-944` auth_token:expires
+    - `945-959` auth_mobile:approval
+    - `960-968` auth_mobile:replaced
+  - `969-1072` Provides
+    - `976-989` auth_user-encrypt *(query)*
+    - `990-1001` auth_verify-signature *(query)*
+    - `1002-1006` auth_keylog:state *(query)*
+    - `1007-1014` auth_keylog:append *(query)*
+    - `1015-1023` auth_keylog:unlink *(query)*
+    - `1024-1031` auth_action:accept *(query)*
+    - `1032-1036` auth_action:result *(query)*
+    - `1037-1041` auth_ledger:flush *(query)*
+    - `1042-1051` auth_mobile:verify-client *(query)*
+    - `1052-1058` auth_mobile:fingerprint *(query)*
+    - `1059-1064` auth_mobile:approval-state *(query)*
+    - `1065-1072` auth_mobile:resolve *(query)*
+  - `1073-1174` Consumes
+    - `1075-1105` auth_user:delete *(query, fan-out)*
+    - `1106-1124` auth_user:delete:requirements *(query, fan-out)*
+    - `1125-1133` auth_delete:unconfirmed *(signal)*
+    - `1134-1142` peering_integrity *(provider, only with `peering`)*
+    - `1143-1150` auth_login:admit *(query, fan-out)*
+    - `1151-1158` auth_credentials:admit *(query, fan-out)*
+    - `1159-1168` auth_mobile:delegate *(query)*
+    - `1169-1174` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->

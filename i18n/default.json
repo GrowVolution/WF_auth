@@ -246,5 +246,29 @@
   "INVALID_EXPIRY": [
     "Invalid token lifetime",
     "Ungültige Token-Laufzeit"
+  ],
+  "DELETION_REQUIREMENTS_UNMET": [
+    "The account cannot be deleted yet: not every requirement is met.",
+    "Das Konto kann noch nicht gelöscht werden: Es sind nicht alle Voraussetzungen erfüllt."
+  ],
+  "DELETION_GATE_FAILED": [
+    "The requirements for deleting the account could not be checked. Try again later.",
+    "Die Voraussetzungen für die Kontolöschung konnten nicht geprüft werden. Versuche es später erneut."
+  ],
+  "SETUP_FIELD_LOCKED": [
+    "A preset field of the initial setup was changed. Reload the page and try again.",
+    "Ein vorgegebenes Feld der Ersteinrichtung wurde geändert. Lade die Seite neu und versuche es erneut."
+  ],
+  "USERNAME_NOT_ADMITTED": [
+    "This username cannot be used.",
+    "Dieser Benutzername kann nicht verwendet werden."
+  ],
+  "USERNAME_GATE_FAILED": [
+    "The username could not be checked. Try again later.",
+    "Der Benutzername konnte nicht geprüft werden. Versuche es später erneut."
+  ],
+  "REVOCATIONS_UNAVAILABLE": [
+    "Token revocations are not available yet. Try again shortly.",
+    "Gesperrte Tokens sind noch nicht verfügbar. Versuche es gleich erneut."
   ]
 }

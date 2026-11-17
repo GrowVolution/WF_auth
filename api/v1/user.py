@@ -7,8 +7,9 @@ from sqlalchemy.orm import selectinload
 
 from ...exceptions import ActionError
 from ...schemas.v1 import UpdateUser
-from ...services import MobileService
-from ..utils import attached_user, admit_credential
+from ...services import DeletionService, MobileService
+from ..utils import attached_user, admit_credential, admit_username
+from .verification import locale
 
 
 async def available_request(request: Request, user: User = s.user_service.current_user):
@@ -53,6 +54,11 @@ async def update_request(
         request: Request, update: UpdateUser,
         user: User = s.user_service.require_2fa
 ):
+    new_username = user.username != update.username
+    if new_username:
+        await admit_credential("username", user.id)
+        await admit_username(update.username, user.id)
+
     if update.new_password:
         await admit_credential("password", user.id)
 
@@ -68,7 +74,7 @@ async def update_request(
     async with db.ensured_async_executor(model=User) as e:
         user = await attached_user(user, e)
 
-        if user.username != update.username:
+        if new_username:
             users = await e.exec(select(User).where(
                 User.username == update.username
             ).limit(1))
@@ -98,8 +104,13 @@ async def purge(user_id: int) -> bool:
     return True
 
 
+async def deletion_request(user: User = s.user_service.require_2fa):
+    return await DeletionService.state(user.id, locale())
+
+
 async def delete_request(request: Request, user: User = s.user_service.require_2fa):
     from ...services import OutboxService, ActionService
+    await DeletionService.require(user.id)
     try:
         envelope = ActionService.from_header(request.headers.get(ActionService.HEADER))
     except ActionError as exc:

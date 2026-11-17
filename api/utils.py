@@ -50,6 +50,21 @@ async def admit_credential(credential: str, user_id: int):
     )
 
 
+async def admit_username(username: str, user_id: Optional[int] = None):
+    await _gate(
+        "username:admit", { "username": username, "user_id": user_id },
+        "USERNAME_NOT_ADMITTED", "USERNAME_GATE_FAILED"
+    )
+
+
+async def username_admitted(username: str) -> bool:
+    try: await admit_username(username)
+    except HTTPException as exc:
+        if exc.status_code == 403: return False
+        raise
+    return True
+
+
 def resolver(grant: str) -> Any["DependsParam"]:
     return s.user_service.requirement_and_grant(
         {"requirement": "is_admin"}, grant

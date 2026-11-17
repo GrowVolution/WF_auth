@@ -84,10 +84,12 @@ def setup(a: "Additive", f: "Fluid"):
         available_request as user_available,
         get_request as get_user,
         update_request as update_user,
+        deletion_request as user_deletion,
         delete_request as delete_user
     )
     from ...schemas.v1 import UserResponse
     v1.get("/users/me/available")(user_available)
+    v1.get("/users/me/deletion")(user_deletion)
     v1.get("/users/me", response_model=UserResponse)(get_user)
     v1.patch("/users/me")(f.limit("10/minute")(update_user))
     v1.delete("/users/me")(delete_user)
@@ -136,10 +138,12 @@ def setup(a: "Additive", f: "Fluid"):
         list_request as admin_list_users,
         get_request as admin_get_user,
         update_request as admin_update_user,
+        deletion_request as admin_user_deletion,
         delete_request as admin_delete_user
     )
     v1.post("/admin/users")(admin_create_user)
     v1.get("/admin/users", response_model=list[AdminUserResponse])(admin_list_users)
+    v1.get("/admin/users/{user_id}/deletion")(admin_user_deletion)
     v1.get("/admin/users/{user_id}", response_model=AdminUserResponse)(admin_get_user)
     v1.patch("/admin/users/{user_id}")(admin_update_user)
     v1.delete("/admin/users/{user_id}")(admin_delete_user)

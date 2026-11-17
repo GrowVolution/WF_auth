@@ -5,6 +5,7 @@ from sqlalchemy import select
 from datetime import datetime, UTC, timedelta
 
 from ..api.v1.user import purge
+from ..services import DeletionService
 
 
 async def handle_event(autodelete_after: int):
@@ -24,6 +25,9 @@ async def handle_event(autodelete_after: int):
 
     purged = []
     for user_id in stale:
+        if not (await DeletionService.state(user_id))["deletable"]:
+            log_factory.warning(f"[{additive.name}] Keeping user {user_id}: its deletion requirements are not met.")
+            continue
         if await purge(user_id):
             purged.append(user_id)
             continue

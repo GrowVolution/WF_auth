@@ -4,83 +4,88 @@
 Read this file in parts. Each range is `first-last` as the file stands now — open one with the Read
 tool's `offset`/`limit`, or `sed -n 'first,lastp'`.
 
-- `101-115` **At a glance**
-- `116-782` **API**
-  - `123-128` Health
-    - `125-128` GET /api/health
-  - `129-142` Bootstrap
-    - `134-137` GET /api/v1/dev/setup
-    - `138-142` POST /api/v1/dev/setup
-  - `143-356` Accounts & Sessions
-    - `145-150` POST /api/v1/users/create
-    - `151-154` POST /api/v1/users/login/available
-    - `155-170` POST /api/v1/users/login
-    - `171-174` GET /api/v1/users/logout
-    - `175-195` Login gate
-    - `196-216` Credential gate
-    - `217-248` Mobile clients
-    - `249-257` Session flags
-    - `258-267` GET /api/v1/users/me/available
-    - `268-301` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
-    - `302-336` Verification
-    - `337-345` Email confirmation
-    - `346-356` Password reset
-  - `357-395` OAuth providers
-    - `369-395` Sign-in from a native app
-  - `396-417` Personal JWT Tokens
-  - `418-545` Two-Factor Authentication
-    - `429-432` GET /api/v1/users/2fa
-    - `433-445` TOTP
-    - `446-453` WebAuthn / Passkeys
-    - `454-463` Backup codes
-    - `464-529` Mobile approval
-    - `530-545` Delegated approvals
-  - `546-664` Mobile devices
-    - `558-563` POST /api/v1/mobile/challenge
-    - `564-571` GET /api/v1/mobile
-    - `572-579` GET /api/v1/mobile/keylog
-    - `580-598` Key-log statements
-    - `599-603` GET /api/v1/mobile/actions
-    - `604-630` POST /api/v1/mobile
-    - `631-645` PUT /api/v1/mobile
-    - `646-664` POST /api/v1/mobile/login
-  - `665-710` Administration
-    - `670-681` Users — grant `users:read` / `users:write`
-    - `682-699` Roles — grant `roles:read` / `roles:write`
-    - `700-710` Permissions — grant `permissions:read` / `permissions:write`
-  - `711-782` Errors
-- `783-1089` **Events / Queries**
-  - `789-902` Triggers
-    - `791-797` auth_user:created
-    - `798-803` auth_user:confirmed
-    - `804-819` user:role-update
-    - `820-829` auth_send:confirm
-    - `830-834` auth_send:reset
-    - `835-871` auth_oauth:first-callback
-    - `872-878` auth_token:expires
-    - `879-893` auth_mobile:approval
-    - `894-902` auth_mobile:replaced
-  - `903-1006` Provides
-    - `910-923` auth_user-encrypt *(query)*
-    - `924-935` auth_verify-signature *(query)*
-    - `936-940` auth_keylog:state *(query)*
-    - `941-948` auth_keylog:append *(query)*
-    - `949-957` auth_keylog:unlink *(query)*
-    - `958-965` auth_action:accept *(query)*
-    - `966-970` auth_action:result *(query)*
-    - `971-975` auth_ledger:flush *(query)*
-    - `976-985` auth_mobile:verify-client *(query)*
-    - `986-992` auth_mobile:fingerprint *(query)*
-    - `993-998` auth_mobile:approval-state *(query)*
-    - `999-1006` auth_mobile:resolve *(query)*
-  - `1007-1089` Consumes
-    - `1009-1039` auth_user:delete *(query, fan-out)*
-    - `1040-1048` auth_delete:unconfirmed *(signal)*
-    - `1049-1057` peering_integrity *(provider, only with `peering`)*
-    - `1058-1065` auth_login:admit *(query, fan-out)*
-    - `1066-1073` auth_credentials:admit *(query, fan-out)*
-    - `1074-1083` auth_mobile:delegate *(query)*
-    - `1084-1089` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+- `106-120` **At a glance**
+- `121-841` **API**
+  - `128-133` Health
+    - `130-133` GET /api/health
+  - `134-147` Bootstrap
+    - `139-142` GET /api/v1/dev/setup
+    - `143-147` POST /api/v1/dev/setup
+  - `148-386` Accounts & Sessions
+    - `150-155` POST /api/v1/users/create
+    - `156-159` POST /api/v1/users/login/available
+    - `160-175` POST /api/v1/users/login
+    - `176-179` GET /api/v1/users/logout
+    - `180-200` Login gate
+    - `201-222` Credential gate
+    - `223-254` Mobile clients
+    - `255-263` Session flags
+    - `264-273` GET /api/v1/users/me/available
+    - `274-308` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
+    - `309-331` Deletion requirements
+    - `332-366` Verification
+    - `367-375` Email confirmation
+    - `376-386` Password reset
+  - `387-425` OAuth providers
+    - `399-425` Sign-in from a native app
+  - `426-447` Personal JWT Tokens
+  - `448-575` Two-Factor Authentication
+    - `459-462` GET /api/v1/users/2fa
+    - `463-475` TOTP
+    - `476-483` WebAuthn / Passkeys
+    - `484-493` Backup codes
+    - `494-559` Mobile approval
+    - `560-575` Delegated approvals
+  - `576-694` Mobile devices
+    - `588-593` POST /api/v1/mobile/challenge
+    - `594-601` GET /api/v1/mobile
+    - `602-609` GET /api/v1/mobile/keylog
+    - `610-628` Key-log statements
+    - `629-633` GET /api/v1/mobile/actions
+    - `634-660` POST /api/v1/mobile
+    - `661-675` PUT /api/v1/mobile
+    - `676-694` POST /api/v1/mobile/login
+  - `695-743` Administration
+    - `700-714` Users — grant `users:read` / `users:write`
+    - `715-732` Roles — grant `roles:read` / `roles:write`
+    - `733-743` Permissions — grant `permissions:read` / `permissions:write`
+  - `744-756` Username gate and setup defaults
+  - `757-763` Token revocations at start
+  - `764-841` Errors
+- `842-1174` **Events / Queries**
+  - `848-968` Triggers
+    - `850-856` auth_user:created
+    - `857-863` auth_user:registered
+    - `864-869` auth_user:confirmed
+    - `870-885` user:role-update
+    - `886-895` auth_send:confirm
+    - `896-900` auth_send:reset
+    - `901-937` auth_oauth:first-callback
+    - `938-944` auth_token:expires
+    - `945-959` auth_mobile:approval
+    - `960-968` auth_mobile:replaced
+  - `969-1072` Provides
+    - `976-989` auth_user-encrypt *(query)*
+    - `990-1001` auth_verify-signature *(query)*
+    - `1002-1006` auth_keylog:state *(query)*
+    - `1007-1014` auth_keylog:append *(query)*
+    - `1015-1023` auth_keylog:unlink *(query)*
+    - `1024-1031` auth_action:accept *(query)*
+    - `1032-1036` auth_action:result *(query)*
+    - `1037-1041` auth_ledger:flush *(query)*
+    - `1042-1051` auth_mobile:verify-client *(query)*
+    - `1052-1058` auth_mobile:fingerprint *(query)*
+    - `1059-1064` auth_mobile:approval-state *(query)*
+    - `1065-1072` auth_mobile:resolve *(query)*
+  - `1073-1174` Consumes
+    - `1075-1105` auth_user:delete *(query, fan-out)*
+    - `1106-1124` auth_user:delete:requirements *(query, fan-out)*
+    - `1125-1133` auth_delete:unconfirmed *(signal)*
+    - `1134-1142` peering_integrity *(provider, only with `peering`)*
+    - `1143-1150` auth_login:admit *(query, fan-out)*
+    - `1151-1158` auth_credentials:admit *(query, fan-out)*
+    - `1159-1168` auth_mobile:delegate *(query)*
+    - `1169-1174` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->
 
 The public integration surface of the `auth` additive: the REST API it exposes
@@ -107,9 +112,9 @@ Terminology used throughout this document:
 | Gates            | session (`require_user` → verified email → `require_2fa`), admin `is_admin` + grant, **mobile client** (`X-Client-Ident` + platform user agent)                                                                                                                                                                                                   |
 | Secret           | `MOBILE_SECRET` → `AUTH_MOBILE_SECRET` (`[auth]` in the app config, generated)                                                                                                                                                                                                                                                                    |
 | Config           | `AUTH_2FA_ISSUER`, `AUTH_2FA_BACKUP_CODE_COUNT`, `AUTH_2FA_BACKUP_CODE_DIGITS`, `AUTH_2FA_WEBAUTHN_RP_ID`, `AUTH_2FA_WEBAUTHN_RP_NAME`, `AUTH_2FA_WEBAUTHN_ORIGIN`, `AUTH_ADMIN_ROLE_REQUIRES_2FA`, `AUTH_PROVIDER_APP_REDIRECTS`, `AUTH_PROVIDER_APP_TTL`, `AUTH_JWT_MAX_DAYS`, `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE`, `AUTH_LEDGER_FLUSH_INTERVAL` |
-| Emits            | `auth_user:created`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`                                                                                                                                         |
+| Emits            | `auth_user:created`, `auth_user:registered`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`                                                                                                                                         |
 | Provides         | `auth_mobile:verify-client`, `auth_user-encrypt`, `auth_verify-signature`, `auth_keylog:*`, `auth_action:*`, `auth_ledger:flush`, `auth_mobile:fingerprint`, `auth_mobile:approval-state`, `auth_mobile:resolve`                                                                                                                                  |
-| Extension points | `auth_user:delete` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                                                                                                                                                  |
+| Extension points | `auth_user:delete` (fan-out), `auth_user:delete:requirements` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                                                                                                                                                  |
 
 ---
 
@@ -202,6 +207,7 @@ fan-out query `auth_credentials:admit` (see *Consumes*) with
 | Credential     | Route                                                                                                                                    |
 |----------------|------------------------------------------------------------------------------------------------------------------------------------------|
 | `password`     | `PATCH /api/v1/users/me` with `new_password`                                                                                             |
+| `username`     | `PATCH /api/v1/users/me` with a `username` that differs from the current one                                                             |
 | `totp`         | `POST /api/v1/users/2fa/totp`, `DELETE /api/v1/users/2fa/totp`, and `POST /api/v1/users/2fa/totp/verify` while the secret is unconfirmed |
 | `webauthn`     | `POST /api/v1/users/2fa/webauthn/register`, `POST …/webauthn/register/verify`, `DELETE /api/v1/users/2fa/webauthn`                       |
 | `backup_codes` | `POST /api/v1/users/2fa/backup`, `DELETE /api/v1/users/2fa/backup`                                                                       |
@@ -282,8 +288,9 @@ client that enforces the role should ask for TOTP or WebAuthn only when both are
 `PATCH` accepts `UpdateUser` (`username`,
 `current_password`, `new_password`; rate-limited 10/minute) — **the email address
 is not part of it**; the address lifecycle belongs to `/verification/email`. A
-`new_password` passes the *Credential gate* first.
-`DELETE` fans out `auth_user:delete` before removing the row and answers
+`new_password` and a changed `username` pass the *Credential gate* first.
+`DELETE` first checks the *Deletion requirements* (`409 DELETION_REQUIREMENTS_UNMET`),
+then fans out `auth_user:delete` before removing the row and answers
 `500 DELETION_INCOMPLETE`, keeping the account, when a handler answers `None`.
 From a session carrying the `mobile` flag, `DELETE` requires a signed action
 `auth:account.delete` on target `auth:account` in the header `X-WF-Action`
@@ -298,6 +305,29 @@ pseudonymous handle therefore stays continuous, and a new account that is given
 the same id later (SQLite reuses the highest id in a `users` table created before
 WebFluid `1.0.0rc1`, which creates it with `AUTOINCREMENT`) starts without device,
 recovery key, browsers or links of its predecessor.
+
+### Deletion requirements
+
+`GET /api/v1/users/me/deletion` (same gates as `DELETE /api/v1/users/me`) answers what still
+stands between the account and its deletion:
+
+```json
+{ "deletable": false,
+  "requirements": [
+    { "id": "shop:export", "description": "Download your documents first.",
+      "requirement_met": false, "link": "/shop/export" } ] }
+```
+
+The entries come from the fan-out query `auth_user:delete:requirements` (see *Consumes*) and are
+translated for the caller's locale by the additive that contributes them. `link` is optional and
+is either a path on this host (`/…`) or an absolute `http(s)` URL. `deletable` is `true` when
+every entry has `requirement_met: true`, and when nobody contributes an entry.
+
+The same check runs on the server before every deletion: `DELETE /api/v1/users/me` and
+`DELETE /api/v1/admin/users/{user_id}` answer `409 DELETION_REQUIREMENTS_UNMET` while an entry is
+unmet, and the unconfirmed-account sweep skips such an account with a warning. A contributing
+handler that raises or answers something else than a list fails closed with
+`503 DELETION_GATE_FAILED`.
 
 ### Verification
 
@@ -677,7 +707,10 @@ Endpoints for managing users, roles, and permissions. Every route requires
   (`AdminUserResponse`).
 - **PATCH /api/v1/admin/users/{user_id}** (`users:write`) — update
   (`AdminUpdateUser`).
-- **DELETE /api/v1/admin/users/{user_id}** (`users:write`) — delete.
+- **GET /api/v1/admin/users/{user_id}/deletion** (`users:read`) — the account's
+  *Deletion requirements*, in the administrator's locale.
+- **DELETE /api/v1/admin/users/{user_id}** (`users:write`) — delete; `409 DELETION_REQUIREMENTS_UNMET`
+  while a requirement is unmet. An administrator cannot override a requirement.
 
 ### Roles — grant `roles:read` / `roles:write`
 
@@ -708,6 +741,26 @@ Endpoints for managing users, roles, and permissions. Every route requires
 
 ---
 
+## Username gate and setup defaults
+
+- **`auth_username:admit`** *(query, fan-out, asked by `auth`)* — payload `{ username, user_id }`
+  (`user_id` is `null` for a new account). Asked on registration, on the administrator's account
+  creation and on a username change. Answers: `true` or `null` admit; an uppercase code refuses with
+  that code (`403`); any other answer refuses with `403 USERNAME_NOT_ADMITTED`; a raising handler
+  refuses with `503 USERNAME_GATE_FAILED`. OAuth sign-ups try the next name candidate instead.
+- **`auth_setup:defaults`** *(query, fan-out, asked by `auth`)* — no payload; each answer may give
+  `{ admin_user: { username: { value, locked }, email: { value, locked } }, admin_role: { name: { value,
+  locked } } }`. The first locked value of a field wins. `GET /api/v1/dev/setup` returns the merged
+  result as `defaults` while the setup is available; `POST /api/v1/dev/setup` answers
+  `422 SETUP_FIELD_LOCKED` when a locked field differs.
+
+## Token revocations at start
+
+`auth` loads the revoked, unexpired tokens into the cache when the framework emits `server:running`,
+once per process. Until then a request with `Authorization: Bearer …` waits up to five seconds for the
+load and otherwise answers `503 REVOCATIONS_UNAVAILABLE` (`Retry-After: 30`); cookie sessions are not
+gated. A failed load is logged and retried every 30 seconds.
+
 ## Errors
 
 Every error answers `{ "detail": "<CODE>" }` with the status below.
@@ -723,7 +776,9 @@ Every error answers `{ "detail": "<CODE>" }` with the status below.
 | `CANNOT_REVOKE_OWN_ADMIN`     | 400     | An administrator taking the admin role from themselves.                              |
 | `CONFIRMATION_PENDING`        | 400     | A new confirmation mail while the pending one is still valid.                        |
 | `CREDENTIALS_TAKEN`           | 409     | Registering with a username or email address that is in use.                         |
+| `DELETION_GATE_FAILED`        | 503     | A handler of `auth_user:delete:requirements` raised or answered malformed.           |
 | `DELETION_INCOMPLETE`         | 500     | An answer to `auth_user:delete` failed; the account is kept.                         |
+| `DELETION_REQUIREMENTS_UNMET` | 409     | Deleting an account while a deletion requirement is unmet.                           |
 | `EMAIL_NOT_VERIFIED`          | 401     | The route needs a verified email address.                                            |
 | `EMAIL_TAKEN`                 | 400/409 | The email address belongs to another account.                                        |
 | `INVALID_BACKUP_CODE`         | 401     | A wrong or used backup code.                                                         |
@@ -759,9 +814,11 @@ Every error answers `{ "detail": "<CODE>" }` with the status below.
 | `PROVIDER_APP_EXPIRED`        | 400     | The provider-app sign-in ticket expired.                                             |
 | `PROVIDER_ONLY`               | 400     | The account signs in through a provider only.                                        |
 | `REAUTHENTICATION_REQUIRED`   | 403     | The device action needs a fresh sign-in.                                             |
+| `REVOCATIONS_UNAVAILABLE`     | 503     | A bearer token arrived before the revoked tokens were cached after the start.        |
 | `ROLES_NOT_ALLOWED`           | 400     | A registration that asks for roles.                                                  |
 | `ROLE_EXISTS`                 | 409     | A role of that name exists.                                                          |
 | `SETUP_ALREADY_PERFORMED`     | 403     | The initial setup ran already.                                                       |
+| `SETUP_FIELD_LOCKED`          | 422     | The initial setup changed a field that `auth_setup:defaults` locked.                 |
 | `TOKEN_EXISTS`                | 400     | A live token of that name exists.                                                    |
 | `TOO_MANY_ATTEMPTS`           | 429     | Ten failed second-factor checks of the account within 15 minutes.                    |
 | `TWO_FA_ALREADY_SETUP`        | 400     | TOTP is set up already.                                                              |
@@ -772,6 +829,8 @@ Every error answers `{ "detail": "<CODE>" }` with the status below.
 | `UNKNOWN_ROLE`                | 404     | No such role.                                                                        |
 | `UNKNOWN_TOKEN`               | 400     | No live token of the caller with that `iat`.                                         |
 | `UNKNOWN_USER`                | 400/404 | No such account.                                                                     |
+| `USERNAME_GATE_FAILED`        | 503     | An `auth_username:admit` handler raised.                                             |
+| `USERNAME_NOT_ADMITTED`       | 403     | An `auth_username:admit` handler refused the username without a code.                |
 | `USERNAME_TAKEN`              | 400/409 | The username belongs to another account.                                             |
 | `USER_ALREADY_IN_ROLE`        | 409     | The account holds the role already.                                                  |
 | `USER_NOT_IN_ROLE`            | 404     | The account does not hold the role.                                                  |
@@ -794,6 +853,13 @@ Emitted right after a user registers through `POST /users/create`.
 Payload: `{ type: "REGISTRATION", username, email, link }` (a confirmation link).
 A subscribing handler is expected to send the confirmation email. Optional — if no
 handler is registered the trigger is skipped with a warning.
+
+### auth_user:registered
+
+Internal signal, declared with `create_signal`. Emitted next to `auth_user:created` after a user
+registered through `POST /users/create`. Payload: `{ user_id, username }`. Unlike
+`auth_user:created` it has no part in the confirmation mail, so subscribing to it never changes
+whether a new account is verified automatically.
 
 ### auth_user:confirmed
 
@@ -1036,6 +1102,25 @@ Rules a handler must follow:
   logging the failure, so a broken handler delays a deletion rather than
   orphaning its data. A handler that answers `None` on purpose is therefore
   read as a failure.
+
+### auth_user:delete:requirements *(query, fan-out)*
+
+Requested by the *Deletion requirements* check. Payload: `{ "user_id": <int>, "locale": <str> }`.
+Register with `events.query("auth_user:delete:requirements", False)` and answer a list of entries
+(or `None` / an empty list when the additive has nothing to say):
+
+| Field             | Type            | Meaning                                                                    |
+|-------------------|-----------------|----------------------------------------------------------------------------|
+| `id`              | string          | Stable identifier, prefixed with the additive (`shop:export`).             |
+| `description`     | string (≤ 500)  | One short sentence, already translated into `locale`.                      |
+| `requirement_met` | boolean         | `true` only when nothing is left to do. Anything but `true` blocks.        |
+| `link`            | string, optional | Where the user settles it: `/path` on this host or an absolute `http(s)` URL. |
+
+Handlers are gathered concurrently, so each opens its own executor (`db.async_executor(...)`). An
+entry without `id` or `description` is dropped; a link of another shape is removed. A handler that
+raises fails the check closed. Report a requirement only while it applies: an account an additive
+knows nothing about answers no entry. `auth_user:delete` handlers should still verify their own
+requirement, because the fan-out can be requested by other code.
 
 ### auth_delete:unconfirmed *(signal)*
 

@@ -7,10 +7,11 @@ from sqlalchemy.orm import selectinload
 from typing import Optional
 
 from ...schemas.v1 import CreateUser, AdminUpdateUser
-from ..utils import resolver, role_update
+from ...services import DeletionService
+from ..utils import admit_username, resolver, role_update
 from .create import create_user, trigger_created
 from .user import purge
-from .verification import confirmation_link, send_confirmation
+from .verification import confirmation_link, locale, send_confirmation
 
 
 def _with_relations(stmt):
@@ -58,6 +59,7 @@ async def create_request(
         request: Request, create: CreateUser,
         _ = resolver("users:write")
 ):
+    await admit_username(create.username)
     async with db.ensured_async_executor(model=User) as e:
         user = await create_user(create, e)
 
@@ -175,9 +177,16 @@ async def update_request(
     return {"status": "ok"}
 
 
+async def deletion_request(user_id: int, _ = resolver("users:read")):
+    async with db.ensured_async_executor(model=User) as e:
+        await _get_user(user_id, e)
+    return await DeletionService.state(user_id, locale())
+
+
 async def delete_request(user_id: int, admin: User = resolver("users:write")):
     if admin and user_id == admin.id:
         raise HTTPException(status_code=400, detail="CANNOT_DELETE_SELF")
+    await DeletionService.require(user_id)
 
     if not await purge(user_id):
         raise HTTPException(status_code=500, detail="DELETION_INCOMPLETE")
