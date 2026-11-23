@@ -6,6 +6,7 @@ import os, secrets
 try: from ._my_config import MyConfig
 except ImportError:
     class MyConfig: pass
+
 setup = {
     "MOBILE_SECRET": {
         "type": "auto", "value": secrets.token_hex(32)

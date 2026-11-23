@@ -74,7 +74,7 @@ optional peering integration are skipped while the `peering` Additive is not ins
 ## License
 
 The Authentication API is maintained by **GrowVolution e.V.** and released under the
-**GNU General Public License v3 (GPL v3)**.
+[Mozilla Public License 2.0](LICENSE).
 
 ## Guide
 
