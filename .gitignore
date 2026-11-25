@@ -4,6 +4,8 @@
 __pycache__/
 .claude/
 .pytest_cache/
+translations/
 
 [files]
 _my_config.py
+messages.pot
