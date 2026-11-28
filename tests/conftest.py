@@ -128,11 +128,11 @@ async def fluid():
 
 @pytest_asyncio.fixture(scope="session")
 async def client_factory(fluid):
-    import httpx
+    import httpx2
     clients = []
 
     def make():
-        client = httpx.AsyncClient(transport=httpx.ASGITransport(app=fluid), base_url="https://host.example",
+        client = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=fluid), base_url="https://host.example",
                                    headers=APP_HEADERS)
         clients.append(client)
         return client
