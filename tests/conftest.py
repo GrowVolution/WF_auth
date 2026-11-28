@@ -73,9 +73,9 @@ def _build():
     (ROOT / "additives" / "__init__.py").write_text("", encoding="utf-8")
     for name in ADDITIVES: _copy(name)
     (ROOT / "fluid").mkdir()
-    (ROOT / "fluid" / "__init__.py").write_text("", encoding="utf-8")
+    (ROOT / "fluid" / "__init__.py").write_text("from webfluid import Fluid\n\n\ndef prepare_fluid():\n    return Fluid(__name__)\n", encoding="utf-8")
     (ROOT / "fluid" / "config.py").write_text(CONFIG, encoding="utf-8")
-    (ROOT / "main.py").write_text("from webfluid import Fluid\n\n\ndef prepare_fluid():\n    return Fluid(__name__)\n",
+    (ROOT / "main.py").write_text("from fluid import prepare_fluid\n\nif __name__ == '__main__':\n    prepare_fluid().mix()\n",
                                   encoding="utf-8")
 
 
@@ -116,7 +116,7 @@ def pytest_collection_modifyitems(config, items):
 
 @pytest_asyncio.fixture(scope="session")
 async def fluid():
-    from main import prepare_fluid
+    from fluid import prepare_fluid
     from webfluid.core.ext import db
     app = prepare_fluid()
     _models()
