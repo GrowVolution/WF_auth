@@ -21,6 +21,9 @@ additive = Additive(
 
 @additive.before_enable
 async def before_enable(fluid: Fluid):
+    from .models import bind_models
+    bind_models(fluid.config)
+
     fluid.add_source(
         f'<script src="{additive.prefix}/static/js/utils.js" type="module"></script>',
         priority=5
@@ -38,16 +41,6 @@ async def before_enable(fluid: Fluid):
 
     from .events import setup as setup_events
     setup_events(additive)
-
-    bind = fluid.config.get("SECURITY_MODELS_DB_BIND")
-    if bind:
-        from .models.token import Token
-        from .models.mobile import MobileSecurity
-        from .models.keylog import KeyStatement, ActionLog
-        Token.set_bind(bind)
-        MobileSecurity.set_bind(bind)
-        KeyStatement.set_bind(bind)
-        ActionLog.set_bind(bind)
 
     from .jobs import get_watcher
     scheduler.add_job(get_watcher(fluid), CronTrigger(hour=0))

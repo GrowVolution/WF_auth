@@ -1,17 +1,24 @@
 from webfluid.core.constants import EXECUTION
+from webfluid.core.context import FluidContext
+
+from .token import Token
+from .mobile import MobileSecurity
+from .keylog import KeyStatement, ActionLog
+
+MODELS = (Token, MobileSecurity, KeyStatement, ActionLog)
+
+
+def bind_models(config):
+    security = config["SECURITY_MODELS_DB_BIND"]
+    if security:
+        for model in MODELS:
+            if getattr(model, "__bind_key__", None) != security:
+                model.set_bind(security)
+
 
 if not EXECUTION:
-    from .token import Token
-    from .mobile import MobileSecurity
-    from .keylog import KeyStatement, ActionLog
-
-    from webfluid.core.context import FluidContext
     ctx = FluidContext.try_current()
-    bind = ctx.fluid.config.get("SECURITY_MODELS_DB_BIND") if ctx is not None and ctx.fluid is not None else None
-    if bind:
-        Token.set_bind(bind)
-        MobileSecurity.set_bind(bind)
-        KeyStatement.set_bind(bind)
-        ActionLog.set_bind(bind)
+    if ctx is not None and ctx.fluid is not None:
+        bind_models(ctx.fluid.config)
 
 __all__ = ["token", "mobile", "keylog"]
