@@ -56,12 +56,12 @@ error code. Every route that changes a credential asks the **credential gate**
 
 ## Second factors
 
-| Factor             | What it is                                                                                       |
-|--------------------|--------------------------------------------------------------------------------------------------|
-| TOTP               | an authenticator app; each code is accepted once, and after ten failed TOTP or backup-code checks within 15 minutes the account answers `429 TOO_MANY_ATTEMPTS` |
-| WebAuthn / passkeys| a security key or platform passkey, bound to `AUTH_2FA_WEBAUTHN_RP_ID` and `…_ORIGIN`             |
-| Backup codes       | `AUTH_2FA_BACKUP_CODE_COUNT` single-use codes of `AUTH_2FA_BACKUP_CODE_DIGITS` digits             |
-| The phone          | ranked above all others once bound: every sign-in has to be approved on it                      |
+| Factor              | What it is                                                                                                                                                      |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| TOTP                | an authenticator app; each code is accepted once, and after ten failed TOTP or backup-code checks within 15 minutes the account answers `429 TOO_MANY_ATTEMPTS` |
+| WebAuthn / passkeys | a security key or platform passkey, bound to `AUTH_2FA_WEBAUTHN_RP_ID` and `…_ORIGIN`                                                                           |
+| Backup codes        | `AUTH_2FA_BACKUP_CODE_COUNT` single-use codes of `AUTH_2FA_BACKUP_CODE_DIGITS` digits                                                                           |
+| The phone           | ranked above all others once bound: every sign-in has to be approved on it                                                                                      |
 
 **Approval on the phone** works by number matching: the signing-in screen shows a number from 10 to
 99, and the person types it into the phone, which signs it with its device key. Neither an attacker
@@ -164,20 +164,20 @@ mobile app with the same value.
 
 ## Configuration
 
-| Key                                 | Default                    | What it changes                                              |
-|-------------------------------------|----------------------------|--------------------------------------------------------------|
-| `AUTH_2FA_ISSUER`                   | `"WebFluid"`               | the name authenticator apps show                             |
-| `AUTH_2FA_BACKUP_CODE_COUNT`        | `10`                       | backup codes per set                                         |
-| `AUTH_2FA_BACKUP_CODE_DIGITS`       | `8`                        | digits per backup code                                       |
-| `AUTH_2FA_WEBAUTHN_RP_ID`           | `"localhost"`              | the WebAuthn relying party — **your domain in production**   |
-| `AUTH_2FA_WEBAUTHN_RP_NAME`         | `"WebFluid"`               | the name passkey prompts show                                |
-| `AUTH_2FA_WEBAUTHN_ORIGIN`          | `"http://localhost:8000"`  | the origin passkeys are bound to — **your origin in production** |
-| `AUTH_ADMIN_ROLE_REQUIRES_2FA`      | `True`                     | administrator roles always require a second factor          |
-| `AUTH_PROVIDER_APP_REDIRECTS`       | `[]`                       | redirects native apps may use for provider sign-in; empty = off |
-| `AUTH_PROVIDER_APP_TTL`             | `600`                      | seconds a native-app sign-in may take                        |
-| `AUTH_JWT_MAX_DAYS`                 | `365`                      | the longest lifetime of a personal token                     |
-| `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE`  | `5`                        | days before expiry at which owners are told                  |
-| `AUTH_LEDGER_FLUSH_INTERVAL`        | `60`                       | seconds between flushes of the key-log outbox to the ledger  |
+| Key                                | Default                   | What it changes                                                  |
+|------------------------------------|---------------------------|------------------------------------------------------------------|
+| `AUTH_2FA_ISSUER`                  | `"WebFluid"`              | the name authenticator apps show                                 |
+| `AUTH_2FA_BACKUP_CODE_COUNT`       | `10`                      | backup codes per set                                             |
+| `AUTH_2FA_BACKUP_CODE_DIGITS`      | `8`                       | digits per backup code                                           |
+| `AUTH_2FA_WEBAUTHN_RP_ID`          | `"localhost"`             | the WebAuthn relying party — **your domain in production**       |
+| `AUTH_2FA_WEBAUTHN_RP_NAME`        | `"WebFluid"`              | the name passkey prompts show                                    |
+| `AUTH_2FA_WEBAUTHN_ORIGIN`         | `"http://localhost:8000"` | the origin passkeys are bound to — **your origin in production** |
+| `AUTH_ADMIN_ROLE_REQUIRES_2FA`     | `True`                    | administrator roles always require a second factor               |
+| `AUTH_PROVIDER_APP_REDIRECTS`      | `[]`                      | redirects native apps may use for provider sign-in; empty = off  |
+| `AUTH_PROVIDER_APP_TTL`            | `600`                     | seconds a native-app sign-in may take                            |
+| `AUTH_JWT_MAX_DAYS`                | `365`                     | the longest lifetime of a personal token                         |
+| `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE` | `5`                       | days before expiry at which owners are told                      |
+| `AUTH_LEDGER_FLUSH_INTERVAL`       | `60`                      | seconds between flushes of the key-log outbox to the ledger      |
 
 Passkeys registered against one relying party do not work against another: set the WebAuthn values
 for production before the first person enrols one.
@@ -186,20 +186,20 @@ for production before the first person enrols one.
 
 ## Troubleshooting
 
-| You see                                         | Because                                                                                     |
-|-------------------------------------------------|---------------------------------------------------------------------------------------------|
-| The app refuses to start: `Missing MOBILE_SECRET` | The `[auth]` section of the app config has no `MOBILE_SECRET`                             |
-| Every route answers `401 NOT_AUTHENTICATED` after a password sign-in | The account has a phone; the sign-in waits for the approval on it      |
-| `401 TWO_FA_REQUIRED`                           | The account holds a second factor that this session has not passed                          |
-| `401 EMAIL_NOT_VERIFIED`                        | The address is not confirmed yet                                                            |
-| App routes answer `401 INVALID_CLIENT` / `INVALID_USER_AGENT` | The app was built with another secret, or its user agent is not in product form |
-| `403 LOGIN_NOT_ADMITTED` or another code        | An Additive's login gate refused the method                                                 |
-| `503 LOGIN_GATE_FAILED`                         | A login gate handler raised — the sign-in is refused rather than waved through              |
-| `409 DELETION_REQUIREMENTS_UNMET`               | An Additive still names an unmet requirement — read `GET /users/me/deletion`                |
-| `503 DELETION_GATE_FAILED`                      | A handler of `auth_user:delete:requirements` raised — the deletion is refused rather than waved through |
-| Passkeys fail in production                     | `AUTH_2FA_WEBAUTHN_RP_ID` / `…_ORIGIN` still point at localhost                             |
-| Native provider sign-in is refused              | The app's redirect is not listed in `AUTH_PROVIDER_APP_REDIRECTS`                                |
-| Auth cannot load token revocations    | Database access or tables are unavailable — restore access, run migrations and restart                         |
+| You see                                                              | Because                                                                                                 |
+|----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| The app refuses to start: `Missing MOBILE_SECRET`                    | The `[auth]` section of the app config has no `MOBILE_SECRET`                                           |
+| Every route answers `401 NOT_AUTHENTICATED` after a password sign-in | The account has a phone; the sign-in waits for the approval on it                                       |
+| `401 TWO_FA_REQUIRED`                                                | The account holds a second factor that this session has not passed                                      |
+| `401 EMAIL_NOT_VERIFIED`                                             | The address is not confirmed yet                                                                        |
+| App routes answer `401 INVALID_CLIENT` / `INVALID_USER_AGENT`        | The app was built with another secret, or its user agent is not in product form                         |
+| `403 LOGIN_NOT_ADMITTED` or another code                             | An Additive's login gate refused the method                                                             |
+| `503 LOGIN_GATE_FAILED`                                              | A login gate handler raised — the sign-in is refused rather than waved through                          |
+| `409 DELETION_REQUIREMENTS_UNMET`                                    | An Additive still names an unmet requirement — read `GET /users/me/deletion`                            |
+| `503 DELETION_GATE_FAILED`                                           | A handler of `auth_user:delete:requirements` raised — the deletion is refused rather than waved through |
+| Passkeys fail in production                                          | `AUTH_2FA_WEBAUTHN_RP_ID` / `…_ORIGIN` still point at localhost                                         |
+| Native provider sign-in is refused                                   | The app's redirect is not listed in `AUTH_PROVIDER_APP_REDIRECTS`                                       |
+| Auth cannot load token revocations                                   | Database access or tables are unavailable — restore access, run migrations and restart                  |
 
 ---
 

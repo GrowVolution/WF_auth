@@ -172,38 +172,38 @@ Sections of `CONTRACT.md`, as that file stands now:
   - `744-756` Username gate and setup defaults
   - `757-763` Token revocations at start
   - `764-841` Errors
-- `842-1174` **Events / Queries**
-  - `848-968` Triggers
+- `842-1178` **Events / Queries**
+  - `848-972` Triggers
     - `850-856` auth_user:created
-    - `857-863` auth_user:registered
-    - `864-869` auth_user:confirmed
-    - `870-885` user:role-update
-    - `886-895` auth_send:confirm
-    - `896-900` auth_send:reset
-    - `901-937` auth_oauth:first-callback
-    - `938-944` auth_token:expires
-    - `945-959` auth_mobile:approval
-    - `960-968` auth_mobile:replaced
-  - `969-1072` Provides
-    - `976-989` auth_user-encrypt *(query)*
-    - `990-1001` auth_verify-signature *(query)*
-    - `1002-1006` auth_keylog:state *(query)*
-    - `1007-1014` auth_keylog:append *(query)*
-    - `1015-1023` auth_keylog:unlink *(query)*
-    - `1024-1031` auth_action:accept *(query)*
-    - `1032-1036` auth_action:result *(query)*
-    - `1037-1041` auth_ledger:flush *(query)*
-    - `1042-1051` auth_mobile:verify-client *(query)*
-    - `1052-1058` auth_mobile:fingerprint *(query)*
-    - `1059-1064` auth_mobile:approval-state *(query)*
-    - `1065-1072` auth_mobile:resolve *(query)*
-  - `1073-1174` Consumes
-    - `1075-1105` auth_user:delete *(query, fan-out)*
-    - `1106-1124` auth_user:delete:requirements *(query, fan-out)*
-    - `1125-1133` auth_delete:unconfirmed *(signal)*
-    - `1134-1142` peering_integrity *(provider, only with `peering`)*
-    - `1143-1150` auth_login:admit *(query, fan-out)*
-    - `1151-1158` auth_credentials:admit *(query, fan-out)*
-    - `1159-1168` auth_mobile:delegate *(query)*
-    - `1169-1174` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+    - `857-867` auth_user:registered
+    - `868-873` auth_user:confirmed
+    - `874-889` user:role-update
+    - `890-899` auth_send:confirm
+    - `900-904` auth_send:reset
+    - `905-941` auth_oauth:first-callback
+    - `942-948` auth_token:expires
+    - `949-963` auth_mobile:approval
+    - `964-972` auth_mobile:replaced
+  - `973-1076` Provides
+    - `980-993` auth_user-encrypt *(query)*
+    - `994-1005` auth_verify-signature *(query)*
+    - `1006-1010` auth_keylog:state *(query)*
+    - `1011-1018` auth_keylog:append *(query)*
+    - `1019-1027` auth_keylog:unlink *(query)*
+    - `1028-1035` auth_action:accept *(query)*
+    - `1036-1040` auth_action:result *(query)*
+    - `1041-1045` auth_ledger:flush *(query)*
+    - `1046-1055` auth_mobile:verify-client *(query)*
+    - `1056-1062` auth_mobile:fingerprint *(query)*
+    - `1063-1068` auth_mobile:approval-state *(query)*
+    - `1069-1076` auth_mobile:resolve *(query)*
+  - `1077-1178` Consumes
+    - `1079-1109` auth_user:delete *(query, fan-out)*
+    - `1110-1128` auth_user:delete:requirements *(query, fan-out)*
+    - `1129-1137` auth_delete:unconfirmed *(signal)*
+    - `1138-1146` peering_integrity *(provider, only with `peering`)*
+    - `1147-1154` auth_login:admit *(query, fan-out)*
+    - `1155-1162` auth_credentials:admit *(query, fan-out)*
+    - `1163-1172` auth_mobile:delegate *(query)*
+    - `1173-1178` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->

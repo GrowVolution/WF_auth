@@ -52,40 +52,40 @@ tool's `offset`/`limit`, or `sed -n 'first,lastp'`.
   - `744-756` Username gate and setup defaults
   - `757-763` Token revocations at start
   - `764-841` Errors
-- `842-1174` **Events / Queries**
-  - `848-968` Triggers
+- `842-1178` **Events / Queries**
+  - `848-972` Triggers
     - `850-856` auth_user:created
-    - `857-863` auth_user:registered
-    - `864-869` auth_user:confirmed
-    - `870-885` user:role-update
-    - `886-895` auth_send:confirm
-    - `896-900` auth_send:reset
-    - `901-937` auth_oauth:first-callback
-    - `938-944` auth_token:expires
-    - `945-959` auth_mobile:approval
-    - `960-968` auth_mobile:replaced
-  - `969-1072` Provides
-    - `976-989` auth_user-encrypt *(query)*
-    - `990-1001` auth_verify-signature *(query)*
-    - `1002-1006` auth_keylog:state *(query)*
-    - `1007-1014` auth_keylog:append *(query)*
-    - `1015-1023` auth_keylog:unlink *(query)*
-    - `1024-1031` auth_action:accept *(query)*
-    - `1032-1036` auth_action:result *(query)*
-    - `1037-1041` auth_ledger:flush *(query)*
-    - `1042-1051` auth_mobile:verify-client *(query)*
-    - `1052-1058` auth_mobile:fingerprint *(query)*
-    - `1059-1064` auth_mobile:approval-state *(query)*
-    - `1065-1072` auth_mobile:resolve *(query)*
-  - `1073-1174` Consumes
-    - `1075-1105` auth_user:delete *(query, fan-out)*
-    - `1106-1124` auth_user:delete:requirements *(query, fan-out)*
-    - `1125-1133` auth_delete:unconfirmed *(signal)*
-    - `1134-1142` peering_integrity *(provider, only with `peering`)*
-    - `1143-1150` auth_login:admit *(query, fan-out)*
-    - `1151-1158` auth_credentials:admit *(query, fan-out)*
-    - `1159-1168` auth_mobile:delegate *(query)*
-    - `1169-1174` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+    - `857-867` auth_user:registered
+    - `868-873` auth_user:confirmed
+    - `874-889` user:role-update
+    - `890-899` auth_send:confirm
+    - `900-904` auth_send:reset
+    - `905-941` auth_oauth:first-callback
+    - `942-948` auth_token:expires
+    - `949-963` auth_mobile:approval
+    - `964-972` auth_mobile:replaced
+  - `973-1076` Provides
+    - `980-993` auth_user-encrypt *(query)*
+    - `994-1005` auth_verify-signature *(query)*
+    - `1006-1010` auth_keylog:state *(query)*
+    - `1011-1018` auth_keylog:append *(query)*
+    - `1019-1027` auth_keylog:unlink *(query)*
+    - `1028-1035` auth_action:accept *(query)*
+    - `1036-1040` auth_action:result *(query)*
+    - `1041-1045` auth_ledger:flush *(query)*
+    - `1046-1055` auth_mobile:verify-client *(query)*
+    - `1056-1062` auth_mobile:fingerprint *(query)*
+    - `1063-1068` auth_mobile:approval-state *(query)*
+    - `1069-1076` auth_mobile:resolve *(query)*
+  - `1077-1178` Consumes
+    - `1079-1109` auth_user:delete *(query, fan-out)*
+    - `1110-1128` auth_user:delete:requirements *(query, fan-out)*
+    - `1129-1137` auth_delete:unconfirmed *(signal)*
+    - `1138-1146` peering_integrity *(provider, only with `peering`)*
+    - `1147-1154` auth_login:admit *(query, fan-out)*
+    - `1155-1162` auth_credentials:admit *(query, fan-out)*
+    - `1163-1172` auth_mobile:delegate *(query)*
+    - `1173-1178` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->
 
 The public integration surface of the `auth` additive: the REST API it exposes
@@ -112,9 +112,9 @@ Terminology used throughout this document:
 | Gates            | session (`require_user` → verified email → `require_2fa`), admin `is_admin` + grant, **mobile client** (`X-Client-Ident` + platform user agent)                                                                                                                                                                                                   |
 | Secret           | `MOBILE_SECRET` → `AUTH_MOBILE_SECRET` (`[auth]` in the app config, generated)                                                                                                                                                                                                                                                                    |
 | Config           | `AUTH_2FA_ISSUER`, `AUTH_2FA_BACKUP_CODE_COUNT`, `AUTH_2FA_BACKUP_CODE_DIGITS`, `AUTH_2FA_WEBAUTHN_RP_ID`, `AUTH_2FA_WEBAUTHN_RP_NAME`, `AUTH_2FA_WEBAUTHN_ORIGIN`, `AUTH_ADMIN_ROLE_REQUIRES_2FA`, `AUTH_PROVIDER_APP_REDIRECTS`, `AUTH_PROVIDER_APP_TTL`, `AUTH_JWT_MAX_DAYS`, `AUTH_TOKEN_EXPIRY_EVENT_DEADLINE`, `AUTH_LEDGER_FLUSH_INTERVAL` |
-| Emits            | `auth_user:created`, `auth_user:registered`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`                                                                                                                                         |
+| Emits            | `auth_user:created`, `auth_user:registered`, `auth_user:confirmed`, `user:role-update`, `auth_send:confirm`, `auth_send:reset`, `auth_oauth:first-callback`, `auth_token:expires`, `auth_mobile:approval`, `auth_mobile:replaced`                                                                                                                 |
 | Provides         | `auth_mobile:verify-client`, `auth_user-encrypt`, `auth_verify-signature`, `auth_keylog:*`, `auth_action:*`, `auth_ledger:flush`, `auth_mobile:fingerprint`, `auth_mobile:approval-state`, `auth_mobile:resolve`                                                                                                                                  |
-| Extension points | `auth_user:delete` (fan-out), `auth_user:delete:requirements` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                                                                                                                                                  |
+| Extension points | `auth_user:delete` (fan-out), `auth_user:delete:requirements` (fan-out), `auth_login:admit` (fan-out), `auth_credentials:admit` (fan-out), `auth_mobile:delegate`, `auth_page:*`, `auth_delete:unconfirmed`                                                                                                                                       |
 
 ---
 
@@ -183,14 +183,14 @@ Every route that would establish a session from credentials first asks the
 fan-out query `auth_login:admit` (see *Consumes*) with
 `{ "method": <method>, "provider": <name, provider methods only> }`:
 
-| Method     | Route                                                                            |
-|------------|----------------------------------------------------------------------------------|
-| `password` | `POST /api/v1/users/login`                                                       |
-| `register` | `POST /api/v1/users/create`                                                      |
-| `setup`    | `POST /api/v1/dev/setup`                                                         |
-| `provider` | `GET /api/v1/{provider}/login` and its callback, unless they carry an app ticket |
-| `app-provider` | `POST /api/v1/{provider}/app` and `POST /api/v1/{provider}/app/exchange`     |
-| `device`   | `POST /api/v1/mobile/login`                                                      |
+| Method         | Route                                                                            |
+|----------------|----------------------------------------------------------------------------------|
+| `password`     | `POST /api/v1/users/login`                                                       |
+| `register`     | `POST /api/v1/users/create`                                                      |
+| `setup`        | `POST /api/v1/dev/setup`                                                         |
+| `provider`     | `GET /api/v1/{provider}/login` and its callback, unless they carry an app ticket |
+| `app-provider` | `POST /api/v1/{provider}/app` and `POST /api/v1/{provider}/app/exchange`         |
+| `device`       | `POST /api/v1/mobile/login`                                                      |
 
 A handler answers `null` (or `true`) to admit, or a refusal code
 (`^[A-Z][A-Z0-9_]{2,63}$`), which `auth` answers as `403 <code>`; any other
@@ -856,10 +856,14 @@ handler is registered the trigger is skipped with a warning.
 
 ### auth_user:registered
 
-Internal signal, declared with `create_signal`. Emitted next to `auth_user:created` after a user
-registered through `POST /users/create`. Payload: `{ user_id, username }`. Unlike
-`auth_user:created` it has no part in the confirmation mail, so subscribing to it never changes
-whether a new account is verified automatically.
+Internal signal, declared with `create_signal`. Emitted next to `auth_user:created` whenever this
+Additive creates an account: `POST /users/create` (`source` `"registration"`), the first-run setup
+(`"setup"`), an admin creating a user and the first sign-in through an identity provider (both
+`"registration"`). Payload: `{ user_id, username, source }`. It fires inside the creating request,
+before its transaction is committed, so a handler that reads the account waits for the row or
+retries. An account another package inserts itself does not fire it. Unlike `auth_user:created` it
+has no part in the confirmation mail, so subscribing to it never changes whether a new account is
+verified automatically.
 
 ### auth_user:confirmed
 
@@ -1109,11 +1113,11 @@ Requested by the *Deletion requirements* check. Payload: `{ "user_id": <int>, "l
 Register with `events.query("auth_user:delete:requirements", False)` and answer a list of entries
 (or `None` / an empty list when the additive has nothing to say):
 
-| Field             | Type            | Meaning                                                                    |
-|-------------------|-----------------|----------------------------------------------------------------------------|
-| `id`              | string          | Stable identifier, prefixed with the additive (`shop:export`).             |
-| `description`     | string (≤ 500)  | One short sentence, already translated into `locale`.                      |
-| `requirement_met` | boolean         | `true` only when nothing is left to do. Anything but `true` blocks.        |
+| Field             | Type             | Meaning                                                                       |
+|-------------------|------------------|-------------------------------------------------------------------------------|
+| `id`              | string           | Stable identifier, prefixed with the additive (`shop:export`).                |
+| `description`     | string (≤ 500)   | One short sentence, already translated into `locale`.                         |
+| `requirement_met` | boolean          | `true` only when nothing is left to do. Anything but `true` blocks.           |
 | `link`            | string, optional | Where the user settles it: `/path` on this host or an absolute `http(s)` URL. |
 
 Handlers are gathered concurrently, so each opens its own executor (`db.async_executor(...)`). An
