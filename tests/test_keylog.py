@@ -314,10 +314,10 @@ async def test_deleting_an_account_closes_its_key_log_and_revokes_its_tokens(cli
 
     assert (await session.delete("/auth/api/v1/users/me")).status_code == 200
     assert await cache.aget(f"jwt:revoked:{token_id}")
-    closed = await events.request("auth_keylog:state", { "user_id": uid })
-    assert closed["device"] is None and closed["recovery"] is None and closed["seq"] == 2
+    assert (await events.request("auth_keylog:state", { "user_id": uid }))["seq"] == 0
     view = await ledger_view(Session(client_factory()), account)
-    assert view["keys"]["device"] is None and not [f for f in view["flags"] if f["severity"] == "critical"]
+    assert view["keys"]["seq"] == 2 and view["keys"]["device"] is None
+    assert not [f for f in view["flags"] if f["severity"] == "critical"]
 
 
 class Key:

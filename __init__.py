@@ -34,6 +34,16 @@ async def before_enable(fluid: Fluid):
 
     from .services import KeylogService
     KeylogService.configure(fluid.config["BASE_URL"])
+    from .services import LedgerService
+    LedgerService.configure(fluid.config["SECRET_KEY"], {
+        "admin_role_requires_2fa": bool(fluid.config["AUTH_ADMIN_ROLE_REQUIRES_2FA"]),
+        "jwt_max_days": int(fluid.config["AUTH_JWT_MAX_DAYS"]),
+        "jwt_expiry_days": int(fluid.config["JWT_EXPIRY_DAYS"]),
+        "provider_app_redirects": sorted(str(item) for item in fluid.config["AUTH_PROVIDER_APP_REDIRECTS"] or ()),
+        "webauthn": { "rp_id": fluid.config["AUTH_2FA_WEBAUTHN_RP_ID"],
+                      "origin": fluid.config["AUTH_2FA_WEBAUTHN_ORIGIN"] },
+        "origin": KeylogService.origin()
+    })
 
     from .api import health, setup_v1
     additive.api.get("/health")(health)

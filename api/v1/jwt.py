@@ -8,6 +8,7 @@ from datetime import datetime, UTC, timedelta
 
 from ...models.token import Token
 from ...schemas.v1 import CreateToken, UpdateToken
+from ...services import LedgerService, OutboxService
 
 NAME_LENGTH = 64
 GRANT_LENGTH = 128
@@ -77,8 +78,11 @@ async def create_request(
 
         payload["sub"] = str(user.id)
         payload["jti"] = str(t.id)
+        await LedgerService.token(e, "issue", user.id, payload["permissions"],
+                                  int(t.exp.replace(tzinfo=UTC).timestamp()))
 
     token = await jwt.aencode(payload, expire=days)
+    await OutboxService.flush()
     return { "token": token }
 
 
@@ -150,7 +154,9 @@ async def delete_request(delete: UpdateToken, user = s.user_service.require_2fa)
         token = await _owned(e, user.id, iat)
         token.revoked = True
         token_id, delta = token.id, token.exp.replace(tzinfo=UTC) - datetime.now(UTC)
+        await LedgerService.token(e, "revoke", user.id, None, int(token.exp.replace(tzinfo=UTC).timestamp()))
 
     seconds = int(delta.total_seconds())
     if seconds > 0: await cache.aset(f"jwt:revoked:{token_id}", "1", seconds)
+    await OutboxService.flush()
     return { "status": "ok" }

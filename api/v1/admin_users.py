@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 from typing import Optional
 
 from ...schemas.v1 import CreateUser, AdminUpdateUser
-from ...services import DeletionService
+from ...services import DeletionService, LedgerService, OutboxService
 from ..utils import admit_username, resolver, role_update
 from .create import create_user, trigger_created
 from .user import purge
@@ -44,6 +44,11 @@ async def _get_user(user_id: int, e) -> User:
     return user
 
 
+def _roles(roles: list[Role]) -> dict:
+    return { "roles": LedgerService.names("role", [role.name for role in roles]),
+             "is_admin": any(role.is_admin for role in roles) }
+
+
 async def _resolve_roles(names: list[str], e) -> list[Role]:
     roles = []
     for name in names:
@@ -57,7 +62,7 @@ async def _resolve_roles(names: list[str], e) -> list[Role]:
 
 async def create_request(
         request: Request, create: CreateUser,
-        _ = resolver("users:write")
+        admin: User = resolver("users:write")
 ):
     await admit_username(create.username)
     async with db.ensured_async_executor(model=User) as e:
@@ -87,7 +92,10 @@ async def create_request(
             user.roles.append(role)
 
         trigger_created(request, user)
+        await e.flush()
+        await LedgerService.admin(e, "user.create", LedgerService.actor(admin), user.id, **_roles(user.roles))
 
+    await OutboxService.flush()
     return { "status": "ok" }
 
 
@@ -124,6 +132,7 @@ async def update_request(
         request: Request, user_id: int, update: AdminUpdateUser,
         admin: User = resolver("users:write")
 ):
+    changed = []
     async with db.ensured_async_executor(model=User) as e:
         user = await _get_user(user_id, e)
 
@@ -134,6 +143,7 @@ async def update_request(
             if result.first():
                 raise HTTPException(status_code=409, detail="USERNAME_TAKEN")
             user.username = update.username
+            changed.append("username")
 
         if update.email is not None and update.email != user.email:
             result = await e.exec(select(User).where(
@@ -141,6 +151,7 @@ async def update_request(
             ).limit(1))
             if result.first():
                 raise HTTPException(status_code=409, detail="EMAIL_TAKEN")
+            changed.append("email")
 
             token = s.token_service.generate_token({
                 "user_id": user.id,
@@ -160,6 +171,7 @@ async def update_request(
 
         if update.new_password is not None:
             user.psw_hash = await s.hash_service.ahash(update.new_password)
+            changed.append("password")
 
         roles_changed = False
         if update.roles is not None:
@@ -172,7 +184,12 @@ async def update_request(
             else:
                 user.roles = await _resolve_roles(update.roles, e)
             roles_changed = {role.id for role in user.roles} != before
+            if roles_changed: changed.append("roles")
+        if changed:
+            await LedgerService.admin(e, "user.update", LedgerService.actor(admin), user_id, changed=changed,
+                                      **(_roles(user.roles) if roles_changed else {}))
 
+    if changed: await OutboxService.flush()
     if roles_changed: role_update([user_id])
     return {"status": "ok"}
 
@@ -194,5 +211,7 @@ async def delete_request(user_id: int, admin: User = resolver("users:write")):
     async with db.ensured_async_executor(model=User) as e:
         user = await _get_user(user_id, e)
         await e.delete(user)
+        await LedgerService.admin(e, "user.delete", LedgerService.actor(admin), user_id)
 
+    await OutboxService.flush()
     return {"status": "ok"}

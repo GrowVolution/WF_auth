@@ -2,6 +2,50 @@
 
 What changed in the Authentication API, newest first.
 
+### Durable access-rights records — 1 December 2026
+
+- **Quiet session probe.** `static/js/utils.js` reads `GET /api/v1/users/me/available` instead of posting
+  to `/users/login/available`: an anonymous visitor — also on the first visit — is no longer logged out and
+  reloaded and sees no failing request; only a browser whose session is gone (marker `"1"`) logs out and
+  reloads once. **Upgrade:** `static/js/utils.js` changed, so the `auth_utils_js` hash peers compare changes.
+- **Nothing is lost when the ledger is down.** `auth:admin` and `auth:token` records are written into the
+  outbox `auth_ledger_outbox` in the transaction of the change and sent right after it and every
+  `AUTH_LEDGER_FLUSH_INTERVAL` seconds, oldest first; after a restart the flush resumes where it stopped and
+  a repeat is a duplicate of the same `ref`.
+- **Openings survive key changes.** The nonces that open `actor` and `subject` come from the peering
+  Additive's `peering_commitment` under the key named in the body's `kid`; entries without `kid` keep the
+  earlier `SECRET_KEY` scheme and still verify.
+- **Upgrade:** a new table `auth_ledger_outbox` (with `peering`); create it with your migrations.
+
+### Tracked interactions in csrfFetch — 30 November 2026
+
+- Agent docs: SKILL reorganised around task routes; eval cases in `.agents/evals/` for `claude plugin eval`;
+  the contract documents registration errors and `roles`, the second-factor sign-in, the `422` shape and the
+  `utils.js` session probe.
+- `window.wf.adt.auth.csrfFetch(input, init)` accepts `init.interaction = { purpose, fields, values?, path? }`:
+  a same-origin request then runs through `window.wf.interactions.track` when the page offers it (the
+  method is filled in, the `X-WF-Interaction` header is merged) and the `Response` comes back unchanged.
+  `path` is recorded only when given, as the route template — the concrete URL never is. Without it,
+  nothing changes.
+- **Upgrade:** `static/js/utils.js` changed, so the `auth_utils_js` hash peers compare changes with it.
+  New contract: the `interaction` option.
+
+### Access rights in the peering ledger — 29 November 2026
+
+- **Administrative actions are recorded.** With `peering` installed, every successful write of the
+  administration API — accounts, roles, role permissions and members, permissions — appends an
+  `auth:admin` entry to the host ledger right after it is committed: the action, what changed, whether a
+  role is an administrator role and whether it requires 2FA, and digests of role and permission names.
+  The acting and the affected account appear only as commitments the host can open with a nonce derived
+  from `SECRET_KEY`; names, e-mail addresses, ids and handles never appear.
+- **Personal tokens are recorded.** Issuing and revoking a personal token appends `auth:token` with the
+  account commitment, the number and digest of its grants and its expiry.
+- **Configuration record.** The `peering_integrity` answer gains `auth_config`: whether administrator roles
+  require 2FA, token lifetimes, the native-app redirect allow-list, the WebAuthn relying party and the
+  origin. A change shows up in the signed ledger at the next integrity run.
+- New service `LedgerService` (`services/ledger.py`) holds the recording; the key-log outbox uses it.
+  Without `peering` nothing is recorded and nothing changes; a failing record never fails a request.
+
 ### Username gate, setup defaults and revocations after start — 17 November 2026
 
 Requires WebFluid with the `server:running` signal.

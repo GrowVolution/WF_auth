@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mobile-only-route
+expected_outcome: |
+  A dependency asking auth_mobile:verify-client with None and raising 401 with the returned code; the app
+  sends X-Client-Ident with the deployment's mobile secret and a platform User-Agent; errors
+  INVALID_CLIENT / INVALID_USER_AGENT.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: purge-and-block-account-deletion
+expected_outcome: |
+  An auth_user:delete fan-out handler that opens its own executor, deletes the Additive's rows for
+  data["user_id"], raises to abort and answers a dict; an auth_user:delete:requirements handler answering
+  translated entries {id, description, requirement_met, link} for the given locale.

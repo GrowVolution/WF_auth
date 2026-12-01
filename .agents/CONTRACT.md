@@ -4,88 +4,90 @@
 Read this file in parts. Each range is `first-last` as the file stands now — open one with the Read
 tool's `offset`/`limit`, or `sed -n 'first,lastp'`.
 
-- `106-120` **At a glance**
-- `121-841` **API**
-  - `128-133` Health
-    - `130-133` GET /api/health
-  - `134-147` Bootstrap
-    - `139-142` GET /api/v1/dev/setup
-    - `143-147` POST /api/v1/dev/setup
-  - `148-386` Accounts & Sessions
-    - `150-155` POST /api/v1/users/create
-    - `156-159` POST /api/v1/users/login/available
-    - `160-175` POST /api/v1/users/login
-    - `176-179` GET /api/v1/users/logout
-    - `180-200` Login gate
-    - `201-222` Credential gate
-    - `223-254` Mobile clients
-    - `255-263` Session flags
-    - `264-273` GET /api/v1/users/me/available
-    - `274-308` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
-    - `309-331` Deletion requirements
-    - `332-366` Verification
-    - `367-375` Email confirmation
-    - `376-386` Password reset
-  - `387-425` OAuth providers
-    - `399-425` Sign-in from a native app
-  - `426-447` Personal JWT Tokens
-  - `448-575` Two-Factor Authentication
-    - `459-462` GET /api/v1/users/2fa
-    - `463-475` TOTP
-    - `476-483` WebAuthn / Passkeys
-    - `484-493` Backup codes
-    - `494-559` Mobile approval
-    - `560-575` Delegated approvals
-  - `576-694` Mobile devices
-    - `588-593` POST /api/v1/mobile/challenge
-    - `594-601` GET /api/v1/mobile
-    - `602-609` GET /api/v1/mobile/keylog
-    - `610-628` Key-log statements
-    - `629-633` GET /api/v1/mobile/actions
-    - `634-660` POST /api/v1/mobile
-    - `661-675` PUT /api/v1/mobile
-    - `676-694` POST /api/v1/mobile/login
-  - `695-743` Administration
-    - `700-714` Users — grant `users:read` / `users:write`
-    - `715-732` Roles — grant `roles:read` / `roles:write`
-    - `733-743` Permissions — grant `permissions:read` / `permissions:write`
-  - `744-756` Username gate and setup defaults
-  - `757-763` Token revocations at start
-  - `764-841` Errors
-- `842-1178` **Events / Queries**
-  - `848-972` Triggers
-    - `850-856` auth_user:created
-    - `857-867` auth_user:registered
-    - `868-873` auth_user:confirmed
-    - `874-889` user:role-update
-    - `890-899` auth_send:confirm
-    - `900-904` auth_send:reset
-    - `905-941` auth_oauth:first-callback
-    - `942-948` auth_token:expires
-    - `949-963` auth_mobile:approval
-    - `964-972` auth_mobile:replaced
-  - `973-1076` Provides
-    - `980-993` auth_user-encrypt *(query)*
-    - `994-1005` auth_verify-signature *(query)*
-    - `1006-1010` auth_keylog:state *(query)*
-    - `1011-1018` auth_keylog:append *(query)*
-    - `1019-1027` auth_keylog:unlink *(query)*
-    - `1028-1035` auth_action:accept *(query)*
-    - `1036-1040` auth_action:result *(query)*
-    - `1041-1045` auth_ledger:flush *(query)*
-    - `1046-1055` auth_mobile:verify-client *(query)*
-    - `1056-1062` auth_mobile:fingerprint *(query)*
-    - `1063-1068` auth_mobile:approval-state *(query)*
-    - `1069-1076` auth_mobile:resolve *(query)*
-  - `1077-1178` Consumes
-    - `1079-1109` auth_user:delete *(query, fan-out)*
-    - `1110-1128` auth_user:delete:requirements *(query, fan-out)*
-    - `1129-1137` auth_delete:unconfirmed *(signal)*
-    - `1138-1146` peering_integrity *(provider, only with `peering`)*
-    - `1147-1154` auth_login:admit *(query, fan-out)*
-    - `1155-1162` auth_credentials:admit *(query, fan-out)*
-    - `1163-1172` auth_mobile:delegate *(query)*
-    - `1173-1178` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
+- `108-122` **At a glance**
+- `123-893` **API**
+  - `130-135` Health
+    - `132-135` GET /api/health
+  - `136-149` Bootstrap
+    - `141-144` GET /api/v1/dev/setup
+    - `145-149` POST /api/v1/dev/setup
+  - `150-412` Accounts & Sessions
+    - `152-168` POST /api/v1/users/create
+    - `169-175` POST /api/v1/users/login/available
+    - `176-200` POST /api/v1/users/login
+    - `201-204` GET /api/v1/users/logout
+    - `205-225` Login gate
+    - `226-247` Credential gate
+    - `248-279` Mobile clients
+    - `280-288` Session flags
+    - `289-298` GET /api/v1/users/me/available
+    - `299-334` GET /api/v1/users/me · PATCH /api/v1/users/me · DELETE /api/v1/users/me
+    - `335-357` Deletion requirements
+    - `358-392` Verification
+    - `393-401` Email confirmation
+    - `402-412` Password reset
+  - `413-451` OAuth providers
+    - `425-451` Sign-in from a native app
+  - `452-475` Personal JWT Tokens
+  - `476-603` Two-Factor Authentication
+    - `487-490` GET /api/v1/users/2fa
+    - `491-503` TOTP
+    - `504-511` WebAuthn / Passkeys
+    - `512-521` Backup codes
+    - `522-587` Mobile approval
+    - `588-603` Delegated approvals
+  - `604-722` Mobile devices
+    - `616-621` POST /api/v1/mobile/challenge
+    - `622-629` GET /api/v1/mobile
+    - `630-637` GET /api/v1/mobile/keylog
+    - `638-656` Key-log statements
+    - `657-661` GET /api/v1/mobile/actions
+    - `662-688` POST /api/v1/mobile
+    - `689-703` PUT /api/v1/mobile
+    - `704-722` POST /api/v1/mobile/login
+  - `723-772` Administration
+    - `729-743` Users — grant `users:read` / `users:write`
+    - `744-761` Roles — grant `roles:read` / `roles:write`
+    - `762-772` Permissions — grant `permissions:read` / `permissions:write`
+  - `773-785` Username gate and setup defaults
+  - `786-792` Token revocations at start
+  - `793-812` Browser helpers
+  - `813-893` Errors
+- `894-1275` **Events / Queries**
+  - `900-1029` Triggers
+    - `902-913` auth_user:created
+    - `914-924` auth_user:registered
+    - `925-930` auth_user:confirmed
+    - `931-946` user:role-update
+    - `947-956` auth_send:confirm
+    - `957-961` auth_send:reset
+    - `962-998` auth_oauth:first-callback
+    - `999-1005` auth_token:expires
+    - `1006-1020` auth_mobile:approval
+    - `1021-1029` auth_mobile:replaced
+  - `1030-1133` Provides
+    - `1037-1050` auth_user-encrypt *(query)*
+    - `1051-1062` auth_verify-signature *(query)*
+    - `1063-1067` auth_keylog:state *(query)*
+    - `1068-1075` auth_keylog:append *(query)*
+    - `1076-1084` auth_keylog:unlink *(query)*
+    - `1085-1092` auth_action:accept *(query)*
+    - `1093-1097` auth_action:result *(query)*
+    - `1098-1102` auth_ledger:flush *(query)*
+    - `1103-1112` auth_mobile:verify-client *(query)*
+    - `1113-1119` auth_mobile:fingerprint *(query)*
+    - `1120-1125` auth_mobile:approval-state *(query)*
+    - `1126-1133` auth_mobile:resolve *(query)*
+  - `1134-1275` Consumes
+    - `1136-1166` auth_user:delete *(query, fan-out)*
+    - `1167-1185` auth_user:delete:requirements *(query, fan-out)*
+    - `1186-1194` auth_delete:unconfirmed *(signal)*
+    - `1195-1208` peering_integrity *(provider, only with `peering`)*
+    - `1209-1243` peering_record *(only with `peering`)*
+    - `1244-1251` auth_login:admit *(query, fan-out)*
+    - `1252-1259` auth_credentials:admit *(query, fan-out)*
+    - `1260-1269` auth_mobile:delegate *(query)*
+    - `1270-1275` auth_page:confirmation · auth_page:reset · auth_page:invalid *(queries)*
 <!-- /index -->
 
 The public integration surface of the `auth` additive: the REST API it exposes
@@ -153,9 +155,23 @@ Registers a new user (rate-limited 10/hour). Request: `CreateUser` (`username`,
 `email`, `password`, `roles`). On success signs the caller in and emits
 `auth_user:created`. Subject to the *Login gate* (method `register`).
 
+- `roles` exists only because the schema is shared with the admin API: a registration must leave it out
+  or send `[]`; any role answers `400 ROLES_NOT_ALLOWED`. Roles are granted through *Administration*.
+- A username or email in use answers `409 CREDENTIALS_TAKEN`; a username refused by a gate answers the
+  gate's code (see *Username gate and setup defaults*).
+- An invalid `username` or `password` answers FastAPI's `422` (see *Errors*): the username carries
+  `msg: "Value error, INVALID_USERNAME"`, the password the policy codes in `ctx.error.errors`
+  (`MIN_LENGTH_8`, `MIN_LOWER_1`, `MIN_UPPER_1`, `MIN_DIGITS_1`, `MIN_SPECIAL_1`).
+- The answer is `{ "status": "ok" }` with the `csrf_token` cookie set. The address is verified at once
+  when nobody handles `auth_user:created` (see *Verification*); otherwise the account answers
+  `401 EMAIL_NOT_VERIFIED` on gated routes until the link of the confirmation mail is opened.
+
 ### POST /api/v1/users/login/available
 
-Checks whether a given identity can sign in and by which method.
+A gated session check, not a lookup of an identity: behind `require_user` (with CSRF), it answers
+`{ "available": false }` to a signed-in session and a `4xx` to anyone else (`401` without a session, `403`
+without a valid CSRF token). `utils.js` does not use it; it and every client deciding between a login and
+an account screen read `GET /api/v1/users/me/available`, which never fails for an anonymous visitor.
 
 ### POST /api/v1/users/login
 
@@ -172,6 +188,15 @@ the answer is `{ "status": "mobile_2fa", "delegated": false, "number": <10–99>
 session only holds the open approval — see *Mobile approval* below. When another
 additive took over the approval (see *Delegated approvals*), the answer carries
 `"delegated": true` and the approval's id as `approval` instead of a number.
+
+**Second factor after the password.** For an account with TOTP, WebAuthn or backup codes (and no
+device) the answer is `{ "status": "ok" }` with the `csrf_token` cookie, but the session has not passed
+the second factor: every route behind `require_2fa` answers `401 TWO_FA_REQUIRED` until the client
+completes one of `POST /api/v1/users/2fa/totp/verify` (`{ "code" }`),
+`POST /api/v1/users/2fa/webauthn/verify` → `/verify/complete`, or `POST /api/v1/users/2fa/backup/verify`
+(`{ "code" }`), which mark the session as verified (`2fa_verified`). `GET /api/v1/users/2fa` tells the
+client which factors the account has. Signing in again with a signed-in session answers
+`400 ALREADY_LOGGED_IN`.
 
 ### GET /api/v1/users/logout
 
@@ -300,8 +325,9 @@ verification code).
 Once every handler succeeded, `auth` retires the account before the row is
 removed: every live personal token is revoked (its id stays on the revocation
 list until it would have expired), and a key log that anchors anything is closed
-with a host statement `device.revoke` carrying `reset: true`. The log of the
-pseudonymous handle therefore stays continuous, and a new account that is given
+with a host statement `device.revoke` carrying `reset: true`, which is handed to
+the ledger at once. The host's own rows of the log go with the account; the
+ledger keeps the handle's log continuous and closed, and a new account that is given
 the same id later (SQLite reuses the highest id in a `users` table created before
 WebFluid `1.0.0rc1`, which creates it with `AUTOINCREMENT`) starts without device,
 recovery key, browsers or links of its predecessor.
@@ -444,6 +470,8 @@ personal-token management UI.
   user's token, a revoked one, an unparsable value — is `400 UNKNOWN_TOKEN`.
 - **DELETE /api/v1/users/jwt** — revoke one of the caller's live tokens
   (`UpdateToken`: `iat`), with the same `400 UNKNOWN_TOKEN`.
+
+With `peering`, issuing and revoking are recorded as `auth:token` (see *peering_record*).
 
 ## Two-Factor Authentication
 
@@ -695,7 +723,8 @@ device.
 ## Administration
 
 Endpoints for managing users, roles, and permissions. Every route requires
-`is_admin` plus the listed grant.
+`is_admin` plus the listed grant. With `peering` every successful write is also
+recorded in the host ledger as `auth:admin` (see *peering_record*).
 
 ### Users — grant `users:read` / `users:write`
 
@@ -761,9 +790,32 @@ once per process. Until then a request with `Authorization: Bearer …` waits up
 load and otherwise answers `503 REVOCATIONS_UNAVAILABLE` (`Retry-After: 30`); cookie sessions are not
 gated. A failed load is logged and retried every 30 seconds.
 
+## Browser helpers
+
+`static/js/utils.js` is added to every page and answers on `window.wf.adt.auth`:
+
+- `getCookie(name)` — the decoded cookie value or `null`.
+- On `DOMContentLoaded` it reads `GET /api/v1/users/me/available` (always `200`, `{available,
+  mobile_2fa}`). `available: true` stores `localStorage["auth.logged_in"] = "1"`. An anonymous visitor —
+  also on a browser's first visit — only gets `"0"` stored: no logout, no reload, no failing request. Only
+  when the marker was `"1"` (this browser had a session that is gone now) does it call
+  `GET /api/v1/users/logout`, store `"0"` and reload the page once after a second. A pending phone
+  handshake (`mobile_2fa: true`) and an unreachable probe change nothing.
+- `csrfFetch(input, init)` — `fetch` with `credentials: "include"` and the `X-CSRF-Token` header from the
+  `csrf_token` cookie. `init.interaction = { purpose, fields, values?, path? }` (removed before the
+  request) runs a same-origin request through the tracked interaction of `window.wf.interactions.track`
+  when the page offers it, with `init.method`; `path` is recorded only when given and must be the route
+  template (`/shop/api/v1/orders/{order}`), never the concrete URL; the given headers, including
+  `X-WF-Interaction`, are merged into the request and the `Response` is returned unchanged. Without
+  `wf.interactions`, without `fields` or for another origin the request is sent as is. Use it only for
+  personal data the server must read in plaintext — never for passwords, codes or tokens.
+
 ## Errors
 
-Every error answers `{ "detail": "<CODE>" }` with the status below.
+Every error answers `{ "detail": "<CODE>" }` with the status below. Request bodies that fail
+validation answer FastAPI's `422` instead: `{ "detail": [ { "type", "loc": ["body", <field>], "msg",
+"input", "ctx" } ] }` — a validator's code is in `msg` (`"Value error, INVALID_USERNAME"`), the
+password policy's codes are the list `ctx.error.errors`.
 
 | Code                          | Status  | When                                                                                 |
 |-------------------------------|---------|--------------------------------------------------------------------------------------|
@@ -850,9 +902,14 @@ Event names are namespaced `auth_<name>`. This section splits into **Triggers**
 ### auth_user:created
 
 Emitted right after a user registers through `POST /users/create`.
-Payload: `{ type: "REGISTRATION", username, email, link }` (a confirmation link).
-A subscribing handler is expected to send the confirmation email. Optional — if no
-handler is registered the trigger is skipped with a warning.
+Payload: `{ type: "REGISTRATION", username, email, link, locale }` (a confirmation link and the
+request's locale). A subscribing handler is expected to send the confirmation email. Optional — if no
+handler is registered the trigger is skipped with a warning **and the address is marked verified at
+once**, so an application without a confirmation channel never locks its accounts. A handler that is
+registered but cannot deliver (no working mail transport) leaves new accounts at
+`401 EMAIL_NOT_VERIFIED` on `GET /users/me` and every route past `require_user`: for local work switch
+the confirmation off in the package that subscribes (its configuration names the switch), or configure
+mail.
 
 ### auth_user:registered
 
@@ -1137,12 +1194,52 @@ one fans out `auth_user:delete` before it is removed.
 
 ### peering_integrity *(provider, only with `peering`)*
 
-`auth` answers the collector of the `peering` Additive with one self-reported
-record, `auth_utils_js`: the SHA-256 and size of `static/js/utils.js` — the
+`auth` answers the collector of the `peering` Additive with two self-reported
+records. `auth_utils_js`: the SHA-256 and size of `static/js/utils.js` — the
 request and CSRF helpers every page loads as `window.wf.adt.auth` — its URL and
 the Additive's version, provenance `unsigned`. Peers fetch the served file
 themselves and compare it with the record; there is no reference repository for
-it. Registered only when `peering` is enabled.
+it. `auth_config` (`type: "config"`, `served: false`): the SHA-256 of the
+canonical `extra`, which holds `admin_role_requires_2fa`, `jwt_max_days`,
+`jwt_expiry_days`, `provider_app_redirects`, `webauthn` (`rp_id`, `origin`) and
+`origin`; a changed value changes the record at the next integrity run and so
+reaches the signed ledger. No secret is part of it. Registered only when
+`peering` is enabled.
+
+### peering_record *(only with `peering`)*
+
+Besides key statements (`auth:keylog`) and signed actions (`auth:action`), `auth`
+records what an operator or an account does with access rights. The record is
+written in the same transaction as the change into the outbox `auth_ledger_outbox`
+(`kind`, `ref`, `action`, `actor`, `subject`, `facts`, `created_at`, `attempts`,
+`last_error`, `ledger_seq`) and sent right after the commit and every
+`AUTH_LEDGER_FLUSH_INTERVAL` seconds, oldest first, stopping at the first failure;
+after a restart the flush resumes at the first row without `ledger_seq`, and a `ref`
+the ledger already holds answers as a duplicate, never as a second entry. Without
+`peering` nothing is queued; a failing record never fails the request.
+
+| Kind         | When                                                                                                                                                                                                                                                          | Body                                                                                                                                                              |
+|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `auth:admin` | every write of *Administration*: `user.create`, `user.update`, `user.delete`, `role.create`, `role.update`, `role.delete`, `role.permission.add`, `role.permission.remove`, `role.member.add`, `role.member.remove`, `permission.create`, `permission.delete` | `{ protocol: "wf-admin-v1", action, actor, subject?, role?, is_admin?, requires_2fa?, permissions?, permission_count?, permission?, roles?, changed?, members? }` |
+| `auth:token` | a personal token is issued or revoked                                                                                                                                                                                                                         | `{ protocol: "wf-token-v1", action: "issue" \| "revoke", subject, expires, grants?, scope? }`                                                                     |
+
+The bodies are public and name nobody: `actor` and `subject` are commitments
+`SHA-256("wf-ledger-subject-v1\n" + handle + "\n" + nonce)` over the account
+handle of *Key-log statements*, with a nonce only the host can derive: the
+`peering_commitment` of context `auth:ledger-opening` and value `ref + "\n" + role`
+under the key the body names in `kid` (`ref` the entry's public `ref`, `role`
+`actor` or `subject`). Entries without `kid` were recorded before the commitment
+keys and use `HMAC-SHA256(key, ref + "\n" + role)` with the key derived from
+`SECRET_KEY` (`legacy`); they stay openable only while `SECRET_KEY` does not change.
+The host proves to an account or a verifier that an entry concerns it by disclosing
+that nonce; without it, entries cannot be linked to an account or to each other. Role, permission and
+grant names appear only as `SHA-256("wf-ledger-name-v1\n" + kind + "\n" + names)`
+digests (`kind` `role`, `permission` or `grant`; several names sorted and joined by
+`\n`). `changed` lists what an update changed (`username`, `email`, `password`,
+`roles` for an account; `role`, `is_admin`, `requires_2fa`, `permissions` for a
+role), `members` how many accounts a deletion touched, `grants` the number of
+distinct grants a token carries and `expires` its expiry (Unix seconds). The entry
+has no `subject` field of its own; the ledger's `ts` is the time.
 
 ### auth_login:admit *(query, fan-out)*
 

@@ -4,8 +4,9 @@ from webfluid.core.context import FluidContext
 from .token import Token
 from .mobile import MobileSecurity
 from .keylog import KeyStatement, ActionLog
+from .ledger import LedgerRecord
 
-MODELS = (Token, MobileSecurity, KeyStatement, ActionLog)
+MODELS = (Token, MobileSecurity, KeyStatement, ActionLog, LedgerRecord)
 
 
 def bind_models(config):
@@ -21,4 +22,4 @@ if not EXECUTION:
     if ctx is not None and ctx.fluid is not None:
         bind_models(ctx.fluid.config)
 
-__all__ = ["token", "mobile", "keylog"]
+__all__ = ["token", "mobile", "keylog", "ledger"]

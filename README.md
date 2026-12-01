@@ -22,7 +22,8 @@ its own.
 - OAuth sign-in and linking, and native-app sign-in through the system browser (PKCE)
 - Personal JWTs with bounded lifetime and permission-only payloads
 - One phone per account as second factor, device login, number-matching approval, a key log
-- Admin endpoints for users, roles and permissions
+- Admin endpoints for users, roles and permissions — recorded in the public peering ledger when the
+  `peering` Additive is installed, without naming anybody
 - A single definition of an *app client* that any route can apply (`auth_mobile:verify-client`)
 
 ## Install
@@ -69,7 +70,8 @@ python -m pytest -q
 The suite builds a throwaway project with this Additive and the Additives it requires — taken from
 `additives/`, where an installed project keeps them — and drives it through its routes and event
 contracts; it imports no other Additive. It needs `pytest` and `pytest-asyncio`. Tests of the
-optional peering integration are skipped while the `peering` Additive is not installed next to it.
+optional peering integration are skipped while the `peering` Additive is not installed next to it, and
+the `utils.js` check while `NODE` names no Node.js 22+ binary.
 
 ## License
 

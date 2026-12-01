@@ -1,10 +1,11 @@
 from webfluid.core.ext import db
-from webfluid.extensions.security.models import Permission
+from webfluid.extensions.security.models import Permission, User
 from webfluid.extensions.security.models.user import role_permissions, user_roles
 from fastapi import HTTPException
 from sqlalchemy import select, func
 
 from ...schemas.v1 import AdminCreatePermission
+from ...services import LedgerService, OutboxService
 from ..utils import resolver, role_update
 
 
@@ -39,7 +40,7 @@ async def list_request(_ = resolver("permissions:read")):
         ]
 
 
-async def create_request(create: AdminCreatePermission, _ = resolver("permissions:write")):
+async def create_request(create: AdminCreatePermission, admin: User = resolver("permissions:write")):
     async with db.ensured_async_executor(model=Permission) as e:
         result = await e.exec(
             select(Permission).where(Permission.name == create.name).limit(1)
@@ -48,10 +49,15 @@ async def create_request(create: AdminCreatePermission, _ = resolver("permission
             raise HTTPException(status_code=409, detail="PERMISSION_EXISTS")
 
         permission = await e.insert(Permission(create.name), True)
-        return _serialize(permission)
+        response = _serialize(permission)
+        await LedgerService.admin(e, "permission.create", LedgerService.actor(admin),
+                                  permission=LedgerService.name("permission", create.name))
+
+    await OutboxService.flush()
+    return response
 
 
-async def delete_request(permission_id: int, _ = resolver("permissions:write")):
+async def delete_request(permission_id: int, admin: User = resolver("permissions:write")):
     async with db.ensured_async_executor(model=Permission) as e:
         result = await e.exec(select(Permission).where(Permission.id == permission_id))
         permission = result.first()
@@ -64,7 +70,10 @@ async def delete_request(permission_id: int, _ = resolver("permissions:write")):
             ).where(role_permissions.c.permission_id == permission_id).distinct()
         )
         members = list(members.all())
+        await LedgerService.admin(e, "permission.delete", LedgerService.actor(admin),
+                                  permission=LedgerService.name("permission", permission.name), members=len(members))
         await e.delete(permission)
 
+    await OutboxService.flush()
     role_update(members)
     return {"status": "ok"}

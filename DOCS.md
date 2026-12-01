@@ -87,6 +87,15 @@ person signs on their phone are recorded with replay protection. With the `peeri
 enabled, both reach a public ledger that independent peers replay, so a key change the server makes
 without the account's proof becomes visible.
 
+The same ledger makes the operator's own use of access rights visible. Every write of the
+administration API — creating, changing or deleting an account, a role, a role's permissions or
+members, a permission — and every personal token issued or revoked is appended right after it is
+committed, together with a configuration record (whether administrator roles require 2FA, token
+lifetimes, native-app redirects, the WebAuthn relying party). The entries say what happened and when,
+never to whom: accounts appear only as commitments the host can open for the account concerned, role
+and permission names only as digests. A failing record is logged and never blocks the change; without
+`peering` nothing is recorded.
+
 **Mobile clients.** Routes only the app should call — device registration and sign-in, reading the
 device's own trust data, settling approvals — accept only requests that carry the deployment's
 `MOBILE_SECRET` in `X-Client-Ident` and identify with a product user agent such as
@@ -129,6 +138,14 @@ a short translated sentence, a flag saying whether it is met, and optionally a l
 the user settles it. `GET /auth/api/v1/users/me/deletion` returns the list, and the account can only
 be deleted once every entry is met. The server enforces this for the user, for administrators and for
 the automatic removal of unconfirmed accounts alike.
+
+## Plaintext requests from pages
+
+Every page gets `window.wf.adt.auth.csrfFetch`, the request helper with the CSRF header. A page that must
+send personal data the server reads in plaintext — an email, an address, identity data — passes
+`interaction: { purpose, fields, values }` to it; when the page offers tracked interactions (the `users`
+Additive with `peering`), the request is recorded first as a signed statement naming the purpose and the
+field names, never the values. Passwords and codes are never sent this way.
 
 ---
 

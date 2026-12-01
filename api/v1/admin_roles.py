@@ -7,6 +7,7 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
 from ...schemas.v1 import AdminCreateRole, AdminUpdateRole, AdminRolePermission, AdminRoleMember
+from ...services import LedgerService, OutboxService
 from ..utils import resolver, role_update
 
 
@@ -94,7 +95,7 @@ async def list_request(_ = resolver("roles:read")):
         return [_serialize(role, counts.get(role.id, 0)) for role in roles]
 
 
-async def create_request(create: AdminCreateRole, _ = resolver("roles:write")):
+async def create_request(create: AdminCreateRole, admin: User = resolver("roles:write")):
     async with db.ensured_async_executor(model=Role) as e:
         result = await e.exec(select(Role).where(Role.name == create.name).limit(1))
         if result.first():
@@ -108,15 +109,20 @@ async def create_request(create: AdminCreateRole, _ = resolver("roles:write")):
             role.permissions.append(await _get_permission(name, e))
 
         await e.flush()
-        return _serialize(role)
+        response = _serialize(role)
+        await LedgerService.admin(e, "role.create", LedgerService.actor(admin), **LedgerService.role(role))
+
+    await OutboxService.flush()
+    return response
 
 
 async def update_request(
-        role_id: int, update: AdminUpdateRole, _ = resolver("roles:write")
+        role_id: int, update: AdminUpdateRole, admin: User = resolver("roles:write")
 ):
     async with db.ensured_async_executor(model=Role) as e:
         role = await _get_role(role_id, e)
         before = _effect(role)
+        previous = LedgerService.role(role)
 
         if update.name is not None and update.name != role.name:
             result = await e.exec(select(Role).where(Role.name == update.name).limit(1))
@@ -140,23 +146,31 @@ async def update_request(
         await e.flush()
         members = await _member_ids(role.id, e) if _effect(role) != before else []
         response = _serialize(role, await _user_count(role.id, e))
+        facts = LedgerService.role(role)
+        changed = [name for name in ("role", "is_admin", "requires_2fa", "permissions")
+                   if facts[name] != previous[name]]
+        if changed: await LedgerService.admin(e, "role.update", LedgerService.actor(admin), changed=changed, **facts)
 
+    if changed: await OutboxService.flush()
     role_update(members)
     return response
 
 
-async def delete_request(role_id: int, _ = resolver("roles:write")):
+async def delete_request(role_id: int, admin: User = resolver("roles:write")):
     async with db.ensured_async_executor(model=Role) as e:
         role = await _get_role(role_id, e)
         members = await _member_ids(role.id, e)
+        facts = LedgerService.role(role)
         await e.delete(role)
+        await LedgerService.admin(e, "role.delete", LedgerService.actor(admin), members=len(members), **facts)
 
+    await OutboxService.flush()
     role_update(members)
     return {"status": "ok"}
 
 
 async def add_permission_request(
-        role_id: int, body: AdminRolePermission, _ = resolver("roles:write")
+        role_id: int, body: AdminRolePermission, admin: User = resolver("roles:write")
 ):
     async with db.ensured_async_executor(model=Role) as e:
         role = await _get_role(role_id, e)
@@ -167,13 +181,17 @@ async def add_permission_request(
 
         role.permissions.append(permission)
         members = await _member_ids(role.id, e)
+        await LedgerService.admin(e, "role.permission.add", LedgerService.actor(admin),
+                                  permission=LedgerService.name("permission", permission.name),
+                                  **LedgerService.role(role))
 
+    await OutboxService.flush()
     role_update(members)
     return {"status": "ok"}
 
 
 async def remove_permission_request(
-        role_id: int, permission_id: int, _ = resolver("roles:write")
+        role_id: int, permission_id: int, admin: User = resolver("roles:write")
 ):
     async with db.ensured_async_executor(model=Role) as e:
         role = await _get_role(role_id, e)
@@ -184,13 +202,17 @@ async def remove_permission_request(
 
         role.permissions.remove(permission)
         members = await _member_ids(role.id, e)
+        await LedgerService.admin(e, "role.permission.remove", LedgerService.actor(admin),
+                                  permission=LedgerService.name("permission", permission.name),
+                                  **LedgerService.role(role))
 
+    await OutboxService.flush()
     role_update(members)
     return {"status": "ok"}
 
 
 async def add_member_request(
-        role_id: int, body: AdminRoleMember, _ = resolver("roles:write")
+        role_id: int, body: AdminRoleMember, admin: User = resolver("roles:write")
 ):
     async with db.ensured_async_executor(model=Role) as e:
         role = await _get_role(role_id, e)
@@ -206,7 +228,10 @@ async def add_member_request(
             raise HTTPException(status_code=409, detail="USER_ALREADY_IN_ROLE")
 
         user.roles.append(role)
+        await LedgerService.admin(e, "role.member.add", LedgerService.actor(admin), body.user_id,
+                                  **LedgerService.role(role))
 
+    await OutboxService.flush()
     role_update([body.user_id])
     return {"status": "ok"}
 
@@ -236,6 +261,9 @@ async def remove_member_request(
             raise HTTPException(status_code=404, detail="USER_NOT_IN_ROLE")
 
         user.roles.remove(role)
+        await LedgerService.admin(e, "role.member.remove", LedgerService.actor(admin), user_id,
+                                  **LedgerService.role(role))
 
+    await OutboxService.flush()
     role_update([user_id])
     return {"status": "ok"}
